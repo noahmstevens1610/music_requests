@@ -1,7 +1,7 @@
 .painted-santa{height:100dvh;width:100%;background:#251810;display:grid;place-items:center;overflow:hidden}
-.painted-frame{position:relative;width:min(100vw,177.683vh);width:min(100vw,177.683dvh);aspect-ratio:1672/941;container-type:inline-size;overflow:hidden;background:#251810;font-family:Georgia,"Times New Roman",serif}
-.painted-motion{position:absolute;inset:0;transform-origin:55% 60%;animation:painted-breath 19s ease-in-out infinite}
-.painted-art{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.painted-frame{position:relative;width:100%;height:100%;container-type:inline-size;overflow:hidden;background:#251810;font-family:Georgia,"Times New Roman",serif}
+.painted-motion{position:absolute;inset:0;transform-origin:55% 60%;animation:painted-breath 12s ease-in-out infinite}
+.painted-art{width:100%;height:100%;position:absolute;inset:0;object-fit:fill}
 .painted-current,.painted-row{position:absolute;display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.05;color:#842c20;mix-blend-mode:multiply;transform:rotate(1.2deg)}
 .painted-current{left:35%;top:32.5%;width:43%;height:14%;text-align:center;gap:.35cqw}
 .painted-current strong{font-size:3.1cqw;font-style:italic;font-weight:700}
@@ -17,18 +17,51 @@
 .painted-empty{color:#9d6a3d;font-size:1.6cqw}
 .painted-fire{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 94% 40%,#ffbf4e55 0,transparent 20%);mix-blend-mode:screen;animation:painted-firelight 3.9s ease-in-out infinite alternate}
 .painted-snow{position:absolute;left:19%;top:1%;width:11%;height:31%;overflow:hidden;pointer-events:none;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 80%,transparent)}
-.painted-snow i{position:absolute;width:.14cqw;height:.14cqw;background:#e9e1c8;opacity:.45;border-radius:50%;animation:painted-flake linear infinite}
+.painted-snow i{position:absolute;width:.23cqw;height:.23cqw;background:#e9e1c8;opacity:.7;border-radius:50%;animation:painted-flake linear infinite}
 .painted-grip{position:absolute;inset:0;pointer-events:none;background:url("/santa-list.webp") center/100% 100% no-repeat}
-.painted-grip-left{mask-image:radial-gradient(ellipse 7% 13% at 27% 48%,black 38%,transparent 78%);animation:painted-left-grip 23s ease-in-out infinite}
-.painted-grip-right{mask-image:radial-gradient(ellipse 7% 13% at 82% 62%,black 38%,transparent 78%);animation:painted-right-grip 29s ease-in-out infinite}
-.painted-qr{position:absolute;bottom:2%;right:1.5%;width:9%;padding:.55cqw;background:#f6e5be;color:#623428;border:1px solid #986335;box-shadow:0 .3cqw 1cqw #0007;text-align:center}
+.painted-grip-left{mask-image:radial-gradient(ellipse 7% 13% at 27% 48%,black 48%,transparent 87%);animation:painted-left-grip 13s ease-in-out -8s infinite}
+.painted-grip-right{mask-image:radial-gradient(ellipse 7% 13% at 82% 62%,black 48%,transparent 87%);animation:painted-right-grip 17s ease-in-out -6s infinite}
+.painted-qr{position:absolute;top:2%;right:1.5%;width:9.9%;padding:.605cqw;background:#f6e5be;color:#623428;border:1px solid #986335;box-shadow:0 .3cqw 1cqw #0007;text-align:center}
 .painted-qr img{display:block;width:100%;aspect-ratio:1;background:white;object-fit:contain}
 .painted-qr strong{font-size:1cqw}
 .painted-error{position:absolute;bottom:1%;left:1%;padding:.6cqw;background:#fff1d0;color:#852b21;font-size:1.2cqw}
 .painted-error button{text-decoration:underline;font-weight:bold}
-@keyframes painted-breath{0%,100%{transform:scale(1.008) rotate(0)}50%{transform:scale(1.014) rotate(.12deg)}}
-@keyframes painted-firelight{0%,22%,100%{opacity:.25}47%{opacity:.6}71%{opacity:.38}}
-@keyframes painted-flake{0%{transform:translate(0,-2cqw);opacity:0}15%,75%{opacity:.45}100%{transform:translate(.5cqw,7cqw);opacity:0}}
-@keyframes painted-left-grip{0%,65%,83%,100%{transform:translate(0,0)}73%{transform:translate(.16cqw,-.3cqw)}79%{transform:translate(.08cqw,-.1cqw)}}
-@keyframes painted-right-grip{0%,35%,53%,100%{transform:translate(0,0)}43%{transform:translate(-.19cqw,-.3cqw)}49%{transform:translate(-.08cqw,-.1cqw)}}
-@media(prefers-reduced-motion:reduce){.painted-motion,.painted-grip,.painted-fire,.painted-snow i{animation:none}.painted-snow{display:none}}
+@keyframes painted-breath{0%,100%{transform:scale(1.025) rotate(-.3deg)}50%{transform:scale(1.045) rotate(.45deg)}}
+@keyframes painted-firelight{0%,22%,100%{opacity:.2}47%{opacity:1}71%{opacity:.42}}
+@keyframes painted-flake{0%{transform:translate(0,-2cqw);opacity:0}15%,75%{opacity:.8}100%{transform:translate(.5cqw,7cqw);opacity:0}}
+@keyframes painted-left-grip{0%,65%,83%,100%{transform:translate(0,0)}73%{transform:translate(.45cqw,-.75cqw)}79%{transform:translate(.08cqw,-.1cqw)}}
+@keyframes painted-right-grip{0%,35%,53%,100%{transform:translate(0,0)}43%{transform:translate(-.45cqw,-.75cqw)}49%{transform:translate(-.08cqw,-.1cqw)}}
+ .painted-motion-toggle{position:absolute;left:1%;bottom:1%;z-index:3;background:#251810cf;color:#fff1d0;border:1px solid #ba9568;border-radius:4px;padding:.4cqw .65cqw;font:600 max(12px,.85cqw) system-ui;opacity:.65;cursor:pointer}
+.painted-motion-toggle:hover,.painted-motion-toggle:focus-visible{opacity:1}
+.painted-motion-paused{display:none}
+.painted-santa[data-motion="off"] :is(.painted-motion,.painted-grip,.painted-fire,.painted-snow i){animation-play-state:paused}
+.painted-santa[data-motion="off"] .painted-motion-running{display:none}
+.painted-santa[data-motion="off"] .painted-motion-paused{display:inline}
+@media(prefers-reduced-motion:reduce){
+.painted-santa[data-motion="auto"] :is(.painted-motion,.painted-grip,.painted-fire,.painted-snow i){animation-play-state:paused}
+.painted-santa[data-motion="auto"] .painted-motion-running{display:none}
+.painted-santa[data-motion="auto"] .painted-motion-paused{display:inline}
+}
+
+/* Handwritten ink on Santa's parchment; retain the existing overlay geometry. */
+.painted-current,.painted-row{font-family:var(--font-santa-script),"Snell Roundhand","Apple Chancery","URW Chancery L",cursive;letter-spacing:0}
+.painted-title-line{display:flex;align-items:baseline;justify-content:space-between;gap:.65cqw;min-width:0;width:100%}
+.painted-title-line strong{flex:1;min-width:0;text-align:left;font-weight:400;font-style:normal}
+.painted-current .painted-title-line strong{font-style:normal;font-size:2.75cqw}
+.painted-title-line .painted-category{flex:none;text-align:right;font-size:1.2cqw;font-weight:700;color:#345334;letter-spacing:0}
+.painted-current .painted-title-line .painted-category{font-size:1.45cqw}
+.painted-artist{font-style:normal}
+.painted-choreography{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#684323;font-size:.95cqw;line-height:1.1}
+.painted-current .painted-choreography{font-size:1.05cqw}
+
+/* Match the painted calligraphic headings rather than casual print handwriting. */
+.painted-current,.painted-row{line-height:1.1;letter-spacing:0}
+.painted-current .painted-title-line strong{font-size:3.25cqw;font-weight:400}
+.painted-row .painted-title-line strong{font-size:2.25cqw;font-weight:400}
+.painted-title-line .painted-category,.painted-artist,.painted-choreography{font-weight:400}
+.painted-row .painted-artist{font-size:1.45cqw}
+.painted-title-line .painted-category{font-size:1.55cqw}
+.painted-current .painted-title-line .painted-category{font-size:1.85cqw}
+.painted-current .painted-artist{font-size:2cqw}
+.painted-current,.painted-row{line-height:1.02}
+.painted-qr{z-index:2}
