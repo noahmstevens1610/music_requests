@@ -10,7 +10,7 @@ export default function SantaList(props:Props) {
  const [motion,setMotion]=useState<"auto"|"on"|"off">("auto");
  useEffect(()=>{try{const saved=localStorage.getItem("big-iron-santa-motion");if(saved==="on"||saved==="off")setMotion(saved);}catch{}},[]);
  function toggleMotion(){const enabled=motion==="on"||(motion==="auto"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches);const next=enabled?"off":"on";setMotion(next);try{localStorage.setItem("big-iron-santa-motion",next);}catch{}}
- const category=(t:NonNullable<Props["current"]>)=> (t.requestType==="line_dance"?"Line dance":"Swing")+(t.lineDance?" · "+t.lineDance.name:"");
+ const category=(t:NonNullable<Props["current"]>)=> t.requestType==="line_dance"?"Line":"Swing";
  return <>
  {status !== "ready" && <IllustratedSantaList {...props}/>}
  {status !== "missing" && <main className="painted-santa" data-motion={motion} style={{visibility:status==="ready"?"visible":"hidden",position:status==="ready"?"relative":"fixed",inset:0}}>
@@ -22,11 +22,11 @@ export default function SantaList(props:Props) {
     <div className="painted-grip painted-grip-left" aria-hidden="true"/>
     <div className="painted-grip painted-grip-right" aria-hidden="true"/>
     <section className="painted-current" aria-label="Now playing">
-     {current ? <><strong title={current.trackName}>{current.trackName}</strong><span className="painted-artist">{current.artistName}</span><span className="painted-category">{category(current)}</span></> : <strong>{loading?"Checking the list…":"Waiting for a song"}</strong>}
+     {current ? <><div className="painted-title-line"><strong title={current.trackName}>{current.trackName}</strong><span className="painted-category">{category(current)}</span></div><span className="painted-artist">{current.artistName}</span>{current.lineDance && <span className="painted-choreography" title={current.lineDance.name}>{current.lineDance.name}</span>}</> : <strong>{loading?"Checking the list…":"Waiting for a song"}</strong>}
     </section>
     <section aria-label="Up next">
      {rowPositions.map((row,i)=>{const t=upcoming[i];return <div className="painted-row" key={i} style={{left:row.x+"%",top:row.y+"%",width:row.w+"%"}}>
-      {t?<><strong title={t.trackName}>{t.trackName}</strong><div className="painted-details"><span className="painted-artist">{t.artistName}</span><span className="painted-category">{category(t)}</span></div></>:<span className="painted-empty">—</span>}
+      {t?<><div className="painted-title-line"><strong title={t.trackName}>{t.trackName}</strong><span className="painted-category">{category(t)}</span></div><div className="painted-details"><span className="painted-artist">{t.artistName}</span>{t.lineDance && <span className="painted-choreography" title={t.lineDance.name}>{t.lineDance.name}</span>}</div></>:<span className="painted-empty">—</span>}
      </div>})}
     </section>
    </div>
