@@ -1,0 +1,1 @@
+Place the approved blank parchment illustration at public/santa-list.webp (original 1672×941 aspect ratio). The screen uses the illustration with live song text and CSS motion; if the asset is missing it automatically falls back to the illustrated scene. No photo APIs are changed. Verify text alignment and QR readability on the projector before production.
