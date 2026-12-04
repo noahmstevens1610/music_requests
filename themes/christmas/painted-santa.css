@@ -21,7 +21,7 @@
 .painted-grip{position:absolute;inset:0;pointer-events:none;background:url("/santa-list.webp") center/100% 100% no-repeat}
 .painted-grip-left{mask-image:radial-gradient(ellipse 7% 13% at 27% 48%,black 48%,transparent 87%);animation:painted-left-grip 13s ease-in-out -8s infinite}
 .painted-grip-right{mask-image:radial-gradient(ellipse 7% 13% at 82% 62%,black 48%,transparent 87%);animation:painted-right-grip 17s ease-in-out -6s infinite}
-.painted-qr{position:absolute;bottom:2%;right:1.5%;width:9%;padding:.55cqw;background:#f6e5be;color:#623428;border:1px solid #986335;box-shadow:0 .3cqw 1cqw #0007;text-align:center}
+.painted-qr{position:absolute;top:2%;right:1.5%;width:9.9%;padding:.605cqw;background:#f6e5be;color:#623428;border:1px solid #986335;box-shadow:0 .3cqw 1cqw #0007;text-align:center}
 .painted-qr img{display:block;width:100%;aspect-ratio:1;background:white;object-fit:contain}
 .painted-qr strong{font-size:1cqw}
 .painted-error{position:absolute;bottom:1%;left:1%;padding:.6cqw;background:#fff1d0;color:#852b21;font-size:1.2cqw}
