@@ -1,5 +1,5 @@
 // Register each new theme here, then add its components to the matching screen registry.
-export const screenThemes = [{ id: "classic", label: "Classic Big Iron" }] as const;
+export const screenThemes = [{ id: "classic", label: "Classic Big Iron" }, { id: "christmas", label: "Big Iron Christmas" }] as const;
 export type ThemeId = (typeof screenThemes)[number]["id"];
 export type ScreenThemes = { request: ThemeId; nowPlaying: ThemeId };
 export const defaultScreenThemes: ScreenThemes = { request: "classic", nowPlaying: "classic" };
