@@ -1,7 +1,7 @@
 .painted-santa{height:100dvh;width:100%;background:#251810;display:grid;place-items:center;overflow:hidden}
-.painted-frame{position:relative;width:min(100vw,177.683vh);width:min(100vw,177.683dvh);aspect-ratio:1672/941;container-type:inline-size;overflow:hidden;background:#251810;font-family:Georgia,"Times New Roman",serif}
+.painted-frame{position:relative;width:100%;height:100%;container-type:inline-size;overflow:hidden;background:#251810;font-family:Georgia,"Times New Roman",serif}
 .painted-motion{position:absolute;inset:0;transform-origin:55% 60%;animation:painted-breath 12s ease-in-out infinite}
-.painted-art{width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
+.painted-art{width:100%;height:100%;position:absolute;inset:0;object-fit:fill}
 .painted-current,.painted-row{position:absolute;display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.05;color:#842c20;mix-blend-mode:multiply;transform:rotate(1.2deg)}
 .painted-current{left:35%;top:32.5%;width:43%;height:14%;text-align:center;gap:.35cqw}
 .painted-current strong{font-size:3.1cqw;font-style:italic;font-weight:700}
@@ -44,12 +44,24 @@
 }
 
 /* Handwritten ink on Santa's parchment; retain the existing overlay geometry. */
-.painted-current,.painted-row{font-family:"Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS",cursive;letter-spacing:-.025em}
+.painted-current,.painted-row{font-family:var(--font-santa-script),"Snell Roundhand","Apple Chancery","URW Chancery L",cursive;letter-spacing:0}
 .painted-title-line{display:flex;align-items:baseline;justify-content:space-between;gap:.65cqw;min-width:0;width:100%}
-.painted-title-line strong{flex:1;min-width:0;text-align:left;font-weight:700;font-style:normal}
+.painted-title-line strong{flex:1;min-width:0;text-align:left;font-weight:400;font-style:normal}
 .painted-current .painted-title-line strong{font-style:normal;font-size:2.75cqw}
 .painted-title-line .painted-category{flex:none;text-align:right;font-size:1.2cqw;font-weight:700;color:#345334;letter-spacing:0}
 .painted-current .painted-title-line .painted-category{font-size:1.45cqw}
 .painted-artist{font-style:normal}
 .painted-choreography{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#684323;font-size:.95cqw;line-height:1.1}
 .painted-current .painted-choreography{font-size:1.05cqw}
+
+/* Match the painted calligraphic headings rather than casual print handwriting. */
+.painted-current,.painted-row{line-height:1.1;letter-spacing:0}
+.painted-current .painted-title-line strong{font-size:3.25cqw;font-weight:400}
+.painted-row .painted-title-line strong{font-size:2.25cqw;font-weight:400}
+.painted-title-line .painted-category,.painted-artist,.painted-choreography{font-weight:400}
+.painted-row .painted-artist{font-size:1.45cqw}
+.painted-title-line .painted-category{font-size:1.55cqw}
+.painted-current .painted-title-line .painted-category{font-size:1.85cqw}
+.painted-current .painted-artist{font-size:2cqw}
+.painted-current,.painted-row{line-height:1.02}
+.painted-qr{z-index:2}
