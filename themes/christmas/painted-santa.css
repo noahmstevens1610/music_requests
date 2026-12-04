@@ -42,3 +42,14 @@
 .painted-santa[data-motion="auto"] .painted-motion-running{display:none}
 .painted-santa[data-motion="auto"] .painted-motion-paused{display:inline}
 }
+
+/* Handwritten ink on Santa's parchment; retain the existing overlay geometry. */
+.painted-current,.painted-row{font-family:"Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS",cursive;letter-spacing:-.025em}
+.painted-title-line{display:flex;align-items:baseline;justify-content:space-between;gap:.65cqw;min-width:0;width:100%}
+.painted-title-line strong{flex:1;min-width:0;text-align:left;font-weight:700;font-style:normal}
+.painted-current .painted-title-line strong{font-style:normal;font-size:2.75cqw}
+.painted-title-line .painted-category{flex:none;text-align:right;font-size:1.2cqw;font-weight:700;color:#345334;letter-spacing:0}
+.painted-current .painted-title-line .painted-category{font-size:1.45cqw}
+.painted-artist{font-style:normal}
+.painted-choreography{display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#684323;font-size:.95cqw;line-height:1.1}
+.painted-current .painted-choreography{font-size:1.05cqw}
