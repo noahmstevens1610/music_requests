@@ -1,0 +1,46 @@
+.santa-scene{position:relative;height:100dvh;width:100%;overflow:hidden;isolation:isolate;background:#1d120d;color:#3a2216;font-family:Georgia,"Times New Roman",serif}
+.santa-room{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.santa-scene:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;box-shadow:inset 0 0 9vw 2vw #0a0707aa}
+.santa-list-wrap{position:absolute;left:29%;top:4%;width:54%;height:92%;transform:rotate(-1deg);transform-origin:50% 80%;animation:santa-breathe 17s ease-in-out infinite}
+.santa-paper{height:100%;width:100%;overflow:hidden;position:relative;display:flex;flex-direction:column;padding:2.4vh 3.3vw 2vh;background:radial-gradient(ellipse at 48% 42%,#fff1cb 0%,#f0d6a1 68%,#b88449 100%);border:1px solid #976633;border-radius:2.3% 1% 3% 1.4%;box-shadow:0 1.8vh 3vw #0009,inset 0 0 2vw #9d5e3744}
+.santa-paper:before{content:"";position:absolute;inset:1.4%;border:1px solid #9f704d88;pointer-events:none;border-radius:1%}
+.santa-letterhead{text-align:center;border-bottom:2px solid #9f704d;padding-bottom:1vh}
+.santa-letterhead>span{font:bold clamp(10px,1vw,18px) Georgia,serif;letter-spacing:.15em;color:#7b332a}
+.santa-letterhead h1{font-size:clamp(20px,3.1vw,68px);font-weight:bold;line-height:1.07;margin:.4vh 0;color:#7a2924;letter-spacing:-.035em}
+.santa-letterhead p{font-size:clamp(10px,1.05vw,20px);font-style:italic}
+.santa-list-section{margin-top:1vh;min-height:0}
+.santa-list-section h2{display:flex;align-items:center;gap:.65vw;font-size:clamp(15px,1.6vw,34px);font-weight:bold;color:#39513a;text-transform:uppercase;letter-spacing:.07em}
+.santa-list-section h2 span{color:#9f3429}
+.santa-entry{display:flex;gap:.8vw;align-items:center;border-bottom:1px solid #a17b4f88;padding:.5vh 0;min-width:0}
+.santa-current{padding:.7vh .65vw;background:#9d5c2420;border:1px solid #a17b4f;border-radius:5px}
+.santa-album{width:6vh;height:6vh;object-fit:cover;box-shadow:0 2px 5px #6e40294d}
+.santa-check{font-size:clamp(13px,1.6vw,32px);font-weight:bold;color:#9c382d;flex:0 0 2vw;text-align:center}
+.santa-song{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.13}
+.santa-song strong,.santa-song span,.santa-song small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.santa-song strong{font-size:clamp(14px,1.7vw,36px);font-weight:bold}
+.santa-current .santa-song strong{font-size:clamp(16px,2.1vw,44px)}
+.santa-song span{font-size:clamp(11px,1.05vw,21px);font-style:italic;color:#65472f}
+.santa-song small{font-size:clamp(10px,.88vw,18px);color:#40533b}
+.santa-kind{flex-shrink:0;font-size:clamp(9px,.9vw,18px);font-weight:bold;text-transform:uppercase;color:#75452b;border:1px solid #a17b4f;padding:.2vh .5vw;border-radius:3px}
+.santa-empty{font-size:clamp(12px,1.3vw,24px);font-style:italic;padding:1vh 0}
+.santa-signoff{margin-top:auto;display:flex;align-items:center;justify-content:space-between;color:#864234;font-size:clamp(11px,1vw,20px)}
+.santa-signoff em{font-family:"Brush Script MT",cursive;font-size:clamp(18px,2vw,42px)}
+.santa-stamp{border:2px solid #a43d34;border-radius:50%;width:6.6vh;height:6.6vh;display:grid;place-content:center;text-align:center;font:bold clamp(7px,.65vw,13px)/1 Georgia,serif;transform:rotate(-12deg);opacity:.75}
+.santa-hands{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(3px 6px 5px #27170d88)}
+.santa-hand-left{transform-origin:0 78%;animation:santa-left 21s ease-in-out infinite}
+.santa-hand-right{transform-origin:100% 75%;animation:santa-right 27s ease-in-out infinite}
+.santa-shoulder{transform-origin:0 100%;animation:santa-shoulder 17s ease-in-out infinite}
+.santa-fire{transform-box:fill-box;transform-origin:center bottom;animation:santa-fire 2.6s ease-in-out infinite alternate}
+.santa-window-snow{animation:santa-window 7s linear infinite}
+.santa-qr{position:absolute;bottom:4%;right:2%;width:11%;background:#f5e5c2;border:2px solid #a47748;border-radius:5px;padding:.6vw;text-align:center;box-shadow:0 8px 20px #0008;transform:rotate(2deg);display:flex;flex-direction:column;gap:.3vh}
+.santa-qr img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff}
+.santa-qr strong{font-size:clamp(10px,1.1vw,20px);color:#77332c}.santa-qr span{font-size:clamp(8px,.85vw,16px);font-style:italic}
+.santa-error{font-size:clamp(10px,1vw,18px);color:#8e2222}.santa-error button{text-decoration:underline;font-weight:bold}
+@keyframes santa-breathe{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(-.5deg) translateY(.25vh)}}
+@keyframes santa-left{0%,65%,83%,100%{transform:translate(0,0) rotate(0)}73%{transform:translate(8px,-15px) rotate(-3deg)}79%{transform:translate(4px,-5px) rotate(1deg)}}
+@keyframes santa-right{0%,35%,53%,100%{transform:translate(0,0) rotate(0)}43%{transform:translate(-8px,-18px) rotate(3deg)}49%{transform:translate(-3px,-6px) rotate(-1deg)}}
+@keyframes santa-shoulder{0%,100%{transform:rotate(0)}50%{transform:rotate(.8deg)}}
+@keyframes santa-fire{0%{opacity:.65;transform:scaleY(.91)}100%{opacity:1;transform:scaleY(1.06)}}
+@keyframes santa-window{0%{transform:translateY(-8px);opacity:.4}100%{transform:translateY(16px);opacity:.8}}
+@media(max-aspect-ratio:4/3){.santa-list-wrap{left:15%;width:72%}.santa-qr{width:12%}.santa-paper{padding:2vh 4vw}.santa-letterhead h1{font-size:clamp(20px,4vw,48px)}.santa-song strong{font-size:clamp(14px,2.3vw,30px)}}
+@media(prefers-reduced-motion:reduce){.santa-list-wrap,.santa-hand-left,.santa-hand-right,.santa-shoulder,.santa-fire,.santa-window-snow{animation:none}}

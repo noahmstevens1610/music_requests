@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChristmasDecor } from "@/themes/christmas/Decor";
+import SantaList from "@/themes/christmas/SantaList";
 
 type RequestType = "swing" | "line_dance";
 type QueueAnimation = "idle" | "slide-out" | "slide-in";
@@ -666,6 +667,8 @@ export default function NowPlayingPage({ christmas = false }: { christmas?: bool
 
   const nowPlaying = playback?.nowPlaying ?? null;
   const upcoming = playback?.upcoming.slice(0, 4) ?? [];
+
+  if (christmas) return <SantaList current={nowPlaying} upcoming={upcoming} loading={loading} error={error} retry={() => void loadPlayback()} />;
 
   return (
     <main className={`relative h-[100dvh] overflow-hidden bg-black text-white ${christmas ? "bi-christmas bi-christmas-playing" : ""}`}>
