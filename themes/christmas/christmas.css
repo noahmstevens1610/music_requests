@@ -1,0 +1,45 @@
+/* All rules scoped to the Christmas root; Classic keeps its existing appearance. */
+.bi-christmas {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 0%, #244d3b 0%, #0c241d 46%, #071711 100%);
+  color: #fff5df;
+}
+.bi-christmas .font-heading { font-family: Georgia, "Times New Roman", serif; letter-spacing: .035em; }
+.bi-christmas-decor { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.bi-christmas-snow { position: absolute; inset: 0; }
+.bi-christmas-snow i { position: absolute; top: -12px; display:block; border-radius:50%; background:#fff8df; opacity:.55; animation: bi-snow linear infinite; }
+@keyframes bi-snow { from { transform:translate3d(0,-15px,0); } to { transform:translate3d(45px,105vh,0); } }
+.bi-christmas-banner { position:relative; overflow:hidden; text-align:center; padding:3.5rem 1rem 2rem; border:1px solid #d9bb79; border-radius:16px; background:radial-gradient(ellipse at center,#a52e3b,#641b28 75%); box-shadow:inset 0 0 0 7px #641b28,inset 0 0 0 8px #d9bb7977,0 16px 40px #0005; }
+.bi-christmas-banner:before,.bi-christmas-banner:after { content:""; position:absolute; bottom:0; width:22%; height:85%; opacity:.3; pointer-events:none; background:linear-gradient(145deg,transparent 45%,#133e2b 46% 70%,transparent 71%) 0 0/100% 34%; }
+.bi-christmas-banner:before { left:0; } .bi-christmas-banner:after { right:0; transform:scaleX(-1); }
+.bi-christmas-eyebrow,.bi-christmas-stage-title span { display:block; font-size:clamp(10px,1.3vw,14px); font-weight:800; text-transform:uppercase; letter-spacing:.22em; color:#f4d38a; }
+.bi-christmas-star { display:block; color:#f4d38a; font-size:1.8rem; line-height:1.2; }
+.bi-christmas-banner h1 { position:relative; font-family:Georgia,serif; color:#fff4d7; font-size:clamp(2.5rem,8vw,5rem); font-weight:bold; line-height:.98; text-shadow:2px 3px #3c1519; }
+.bi-christmas-banner h1 em { font-size:.48em; font-weight:normal; }
+.bi-christmas-banner p { position:relative; margin-top:1rem; font-size:.85rem; letter-spacing:.08em; color:#fff4d7; }
+.bi-christmas-tree { color:#e8c77e; margin-top:.75rem; }
+.bi-christmas-lights { position:absolute; top:0; left:5%; right:5%; display:flex; justify-content:space-around; border-top:2px solid #233e2e; }
+.bi-christmas-lights i { display:block; width:10px; height:17px; border-radius:30% 30% 55% 55%; margin-top:4px; background:#efcc73; box-shadow:0 0 12px #efcc73; animation:bi-light 3s ease-in-out infinite alternate; }
+.bi-christmas-lights i:nth-child(3n+1){background:#f87b82;box-shadow:0 0 12px #f87b82;animation-delay:-1s;}
+.bi-christmas-lights i:nth-child(3n+2){background:#9fddaa;box-shadow:0 0 12px #9fddaa;animation-delay:-2s;}
+@keyframes bi-light { from {opacity:.65} to {opacity:1} }
+.bi-christmas .bi-christmas-list,.bi-christmas-request section:has(input),.bi-christmas-request [role="dialog"] { background:#18392d; border:1px solid #bfa66a; border-radius:14px; box-shadow:0 8px 25px #0003; }
+.bi-christmas-request input { background:#102b20; border-color:#bfa66a; border-radius:10px; }
+.bi-christmas-request button,.bi-christmas-request a { border-radius:9px; }
+.bi-christmas-request section > button { background:#193c2e; border-color:#bfa66a66; }
+.bi-christmas-request section > button:hover { background:#29513d; }
+.bi-christmas [class*="border-[#c4202f]"] { border-color:#d6b77b; }
+.bi-christmas [class*="bg-[#c4202f]"] { background-color:#a33342; }
+.bi-christmas [class*="text-[#c4202f]"],.bi-christmas [class*="text-[#ff7b86]"],.bi-christmas [class*="text-[#ff9aa3]"] { color:#f3ce83; }
+.bi-christmas-playing .bi-christmas-stage { grid-template-columns:minmax(0,44fr) minmax(0,56fr); }
+.bi-christmas-playing .bi-christmas-music > div,.bi-christmas-playing .bi-christmas-wall > div { border:1px solid #c7a76a; border-radius:12px; background:#15372b; box-shadow:inset 0 0 0 3px #0e281f; }
+.bi-christmas-playing .bi-christmas-music > div:first-child { background:linear-gradient(130deg,#15372b,#234b39); }
+.bi-christmas-playing .bi-christmas-wall > div:first-child { background:linear-gradient(120deg,#772430,#a23541,#772430); }
+.bi-christmas-stage-title { margin-bottom:.3em; }
+.bi-christmas-stage-title strong { display:block; color:#fff1cd; font-family:Georgia,serif; font-size:clamp(14px,2.2vw,36px); line-height:1.05; }
+.bi-christmas-playing .bi-christmas-wall > div:first-child p { font-size:clamp(11px,1.4vw,23px); }
+.bi-christmas-playing .bi-christmas-music article { border-bottom-color:#d8b77a44; }
+.bi-christmas-playing .bi-christmas-music > div:nth-child(2) { background:linear-gradient(90deg,#702633,#3b2824); }
+.bi-christmas-playing .bi-christmas-wall aside { background:#fff; }
+.bi-christmas-playing .bi-christmas-wall aside > div { background:#fff; }
+@media(prefers-reduced-motion:reduce){.bi-christmas-snow i,.bi-christmas-lights i{animation:none;}.bi-christmas-snow i{display:none;}}

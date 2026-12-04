@@ -42,7 +42,7 @@ export default function ThemesPage() {
         {screenThemes.map(theme => <option key={theme.id} value={theme.id}>{theme.label}</option>)}
       </select>
     </label>)}
-    <p className="text-sm text-white/50">Classic Big Iron is the only installed theme. New designs will appear here when deployed.</p>
+    <p className="text-sm text-white/50">Choose Classic Big Iron or Big Iron Christmas independently for each screen.</p>
     <button disabled={loading || saving} onClick={save} className="bg-[#c4202f] px-6 py-3 font-bold disabled:opacity-50">{saving ? "Saving…" : "Save themes"}</button>
     {error && <p role="alert" className="text-red-300">{error}</p>}
     {message && <p role="status" className="text-white/80">{message}</p>}

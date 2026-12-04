@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChristmasDecor, ChristmasBanner } from "@/themes/christmas/Decor";
 import { useEffect, useState } from "react";
 
 type RequestType = "swing" | "line_dance";
@@ -61,7 +62,7 @@ function ExplicitBadge() {
   );
 }
 
-export default function MusicRequestPage() {
+export default function MusicRequestPage({ christmas = false }: { christmas?: boolean } = {}) {
   const slug = "big-iron";
 
   const [query, setQuery] = useState("");
@@ -319,16 +320,17 @@ export default function MusicRequestPage() {
   }
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-black px-4 pt-8 pb-7 text-white sm:px-6 sm:pt-10 sm:pb-10">
+    <main className={`relative min-h-screen overflow-hidden bg-black px-4 pt-8 pb-7 text-white sm:px-6 sm:pt-10 sm:pb-10 ${christmas ? "bi-christmas bi-christmas-request" : ""}`}>
+      {christmas && <ChristmasDecor /> }
 
       <div className="relative mx-auto max-w-6xl">
-        <header className="mb-6 overflow-hidden border-b-2 border-[#c4202f] shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
+        {christmas ? <ChristmasBanner /> : <header className="mb-6 overflow-hidden border-b-2 border-[#c4202f] shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
           <img
             src="/song-requests-banner.png"
             alt={`${eventName} song requests`}
             className="block w-full h-auto object-contain"
           />
-        </header>
+        </header>}
 
         <div className="mb-5">
           <Link
@@ -408,8 +410,8 @@ export default function MusicRequestPage() {
           ))}
         </section>
 
-        <div className="mt-10 border-t border-white/15 pt-7 lg:grid lg:grid-cols-2 lg:gap-0">
-          <div className="pb-8 lg:border-r lg:border-white/20 lg:pb-0 lg:pr-8">
+        <div className={christmas ? "bi-christmas-lists mt-8 grid gap-5 lg:grid-cols-2" : "mt-10 border-t border-white/15 pt-7 lg:grid lg:grid-cols-2 lg:gap-0"}>
+          <div className={christmas ? "bi-christmas-list p-4 sm:p-6" : "pb-8 lg:border-r lg:border-white/20 lg:pb-0 lg:pr-8"}>
             <RequestList
               title="Swing Song Requests"
               requests={swingRequests}
@@ -418,7 +420,7 @@ export default function MusicRequestPage() {
             />
           </div>
 
-          <div className="border-t border-white/15 pt-8 lg:border-t-0 lg:pl-8 lg:pt-0">
+          <div className={christmas ? "bi-christmas-list p-4 sm:p-6" : "border-t border-white/15 pt-8 lg:border-t-0 lg:pl-8 lg:pt-0"}>
             <RequestList
               title="Line Dance Requests"
               requests={lineDanceRequests}

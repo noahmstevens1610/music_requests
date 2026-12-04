@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ChristmasDecor } from "@/themes/christmas/Decor";
 
 type RequestType = "swing" | "line_dance";
 type QueueAnimation = "idle" | "slide-out" | "slide-in";
@@ -501,7 +502,7 @@ function getPlaybackSignature(playback: PlaybackResponse): string {
   return `${nowPlayingId}:${upcomingIds}`;
 }
 
-export default function NowPlayingPage() {
+export default function NowPlayingPage({ christmas = false }: { christmas?: boolean } = {}) {
   const [playback, setPlayback] = useState<PlaybackResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -667,18 +668,19 @@ export default function NowPlayingPage() {
   const upcoming = playback?.upcoming.slice(0, 4) ?? [];
 
   return (
-    <main className="relative h-[100dvh] overflow-hidden bg-black text-white">
+    <main className={`relative h-[100dvh] overflow-hidden bg-black text-white ${christmas ? "bi-christmas bi-christmas-playing" : ""}`}>
+      {christmas && <ChristmasDecor /> }
       <div
-        className="origin-top-left p-3 sm:p-4"
+        className={christmas ? "relative origin-top-left p-3 sm:p-4" : "origin-top-left p-3 sm:p-4"}
         style={{
           width: `${100 / pageScale}%`,
           height: `${100 / pageScale}%`,
           transform: `scale(${pageScale})`,
         }}
       >
-        <div className="grid h-full min-h-0 grid-cols-[36%_64%] gap-3">
+        <div className={christmas ? "bi-christmas-stage grid h-full min-h-0 grid-cols-[44%_56%] gap-3" : "grid h-full min-h-0 grid-cols-[36%_64%] gap-3"}>
         {/* LEFT COLUMN */}
-        <section className="grid min-h-0 grid-rows-[31%_18%_minmax(0,1fr)] gap-3">
+        <section className={christmas ? "bi-christmas-music grid min-h-0 grid-rows-[31%_18%_minmax(0,1fr)] gap-3" : "grid min-h-0 grid-rows-[31%_18%_minmax(0,1fr)] gap-3"}>
           {/* Album art + song tags */}
           {boxVisibility.nowPlaying ? (
           <div
@@ -794,10 +796,11 @@ export default function NowPlayingPage() {
         </section>
 
         {/* RIGHT COLUMN - ACTION BAR + PHOTO WALL */}
-        <section className="grid min-h-0 grid-rows-[18%_minmax(0,1fr)] gap-3">
+        <section className={christmas ? "bi-christmas-wall grid min-h-0 grid-rows-[23%_minmax(0,1fr)] gap-3" : "grid min-h-0 grid-rows-[18%_minmax(0,1fr)] gap-3"}>
           {/* Request / photo submission bar */}
           <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_170px] overflow-hidden border border-[#c4202f]/45 bg-[#0d0d0d] xl:grid-cols-[minmax(0,1fr)_190px]">
-            <div className="flex min-w-0 items-center justify-center px-6 text-center">
+            <div className={christmas ? "flex min-w-0 flex-col items-center justify-center px-4 text-center" : "flex min-w-0 items-center justify-center px-6 text-center"}>
+              {christmas && <div className="bi-christmas-stage-title"><span>BIG IRON COUNTRY SWING</span><strong>Christmas on the Dance Floor</strong></div>}
               <p className="font-heading text-2xl uppercase tracking-[0.1em] text-white xl:text-3xl">
                 Request a Song <span className="mx-3 text-[#c4202f]">•</span> Submit a Photo
               </p>
