@@ -1,6 +1,11 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { loadScreenThemes } from "@/lib/screen-themes-server";
+export const dynamic = "force-dynamic";
 
-export default function RequestsLandingPage() {
+export default async function RequestsLandingPage() {
+  const themes = await loadScreenThemes().catch(() => null);
+  if (themes?.request === "christmas" || themes?.nowPlaying === "christmas") redirect("/requests/song");
   return (
     <main className="relative min-h-screen overflow-hidden bg-black px-4 py-10 text-white sm:px-6">
 
