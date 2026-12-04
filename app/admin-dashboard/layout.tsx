@@ -86,6 +86,11 @@ export default function AdminLayout({
         currentPath.startsWith("/admin-dashboard/house-photos"),
     },
     {
+      label: "Screen Themes",
+      href: "/admin-dashboard/themes",
+      matches: (currentPath) => currentPath.startsWith("/admin-dashboard/themes"),
+    },
+    {
       label: "Now Playing",
       href: "/now-playing",
       matches: () => false,

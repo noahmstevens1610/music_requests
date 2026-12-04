@@ -18,6 +18,10 @@ export default async function AdminHome() {
           <p className="mt-2 text-white/60">Choose a management page or an event.</p>
         </div>
         <nav className="grid gap-4 sm:grid-cols-2" aria-label="Admin pages">
+          <Link href="/admin-dashboard/themes" className="rounded-xl border border-white/20 p-5 hover:border-red-400">
+            <h2 className="text-xl font-semibold">Screen Themes</h2>
+            <p className="mt-2 text-sm text-white/60">Choose request and Now Playing designs.</p>
+          </Link>
           <Link href="/admin/settings" className="rounded-xl border border-white/20 p-5 hover:border-red-400">
             <h2 className="text-xl font-semibold">Settings</h2>
             <p className="mt-2 text-sm text-white/60">Spotify accounts and access passwords (owner only).</p>
