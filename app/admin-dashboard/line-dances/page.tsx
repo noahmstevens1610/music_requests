@@ -12,6 +12,8 @@ type LineDance = {
   stepsheet_url?: string | null;
   counts?: number | null;
   walls?: number | null;
+  is_phrased?: boolean;
+  is_two_plus_two?: boolean;
   tags?: number | null;
   restarts?: number | null;
   technical_level?: number | null;

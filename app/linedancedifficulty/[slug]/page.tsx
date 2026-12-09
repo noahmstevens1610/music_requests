@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { danceFields, dancePath, danceIdFromPath, safeStepsheetUrl, technical, type Dance, type Song } from "@/lib/dance-catalog";
+import { danceFields, dancePath, danceIdFromPath, safeStepsheetUrl, technical, countsDisplay, wallsDisplay, type Dance, type Song } from "@/lib/dance-catalog";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -35,7 +35,7 @@ export default async function DanceProfile({params}:Props){
   if(dancePath(d)!=="/linedancedifficulty/"+slug)redirect(dancePath(d));
   const stepsheet=safeStepsheetUrl(d.stepsheet_url);
   const rated=d.seed_elo!==null;
-  const stats=[["Counts",d.counts],["Walls",d.walls],["Tags",d.tags],["Restarts",d.restarts]] as const;
+  const stats=[["Counts",countsDisplay(d)],["Walls",wallsDisplay(d)],["Tags",d.tags],["Restarts",d.restarts]] as const;
   const original=d.songs.filter(s=>s.is_original_song===true);
   const swaps=d.songs.filter(s=>s.is_original_song===false);
   const other=d.songs.filter(s=>s.is_original_song==null);
@@ -47,7 +47,7 @@ export default async function DanceProfile({params}:Props){
       <p className="mt-5 text-lg text-white/75">Choreographer: {d.choreographer||"Not listed"}</p>
       {d.also_known_as&&<p className="mt-1 text-sm text-white/55">Also known as: {d.also_known_as}</p>}
       <div className="mt-6 flex flex-wrap gap-3">{stepsheet?<a href={stepsheet} target="_blank" rel="noopener noreferrer" className="bg-[#c4202f] px-5 py-3 text-sm font-bold uppercase tracking-wider hover:bg-[#a71a27]">View Stepsheet ↗</a>:<span className="border border-white/15 px-5 py-3 text-sm text-white/55">Stepsheet not listed</span>}<Link href="/linedancedifficulty" className="border border-white/20 px-5 py-3 text-sm font-bold uppercase tracking-wider hover:border-[#c4202f]">Go to voting</Link></div>
-      <section className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Choreography statistics">{stats.map(([label,value])=><div key={label} className="border border-white/15 bg-[#0d0d0d] p-5"><p className="text-xs font-bold uppercase tracking-widest text-white/50">{label}</p><p className="mt-2 text-3xl font-bold tabular-nums">{value??"—"}</p>{value===null&&<p className="text-xs text-white/45">Not listed</p>}</div>)}</section>
+      <section className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Choreography statistics">{stats.map(([label,value])=><div key={label} className="border border-white/15 bg-[#0d0d0d] p-5"><p className="text-xs font-bold uppercase tracking-widest text-white/50">{label}</p><p className="mt-2 break-words text-xl font-bold tabular-nums sm:text-3xl">{value??"—"}</p>{value===null&&<p className="text-xs text-white/45">Not listed</p>}</div>)}</section>
       <section className="mt-8 border border-white/15 bg-[#0d0d0d] p-5 sm:p-7"><h2 className="font-heading text-3xl uppercase">Difficulty ratings</h2><div className="mt-6 grid gap-6 sm:grid-cols-3">
         <div><p className="text-xs font-bold uppercase tracking-wider text-white/50">Stepsheet difficulty</p><p className="mt-2 text-xl font-bold">{technical(d)}</p></div>
         <div><p className="text-xs font-bold uppercase tracking-wider text-white/50">Starting Elo</p><p className="mt-2 text-3xl font-bold tabular-nums">{d.seed_elo??"—"}</p></div>

@@ -25,6 +25,11 @@ export function parseDanceMetadata(body: Record<string, unknown>) {
     if(typeof v!=="number" || !Number.isInteger(v) || v<((field==="tags"||field==="restarts")?0:1) || v>max) throw new Error("Invalid "+field.replaceAll("_"," ")+".");
     values[field]=v;
   }
+  for(const field of ["is_phrased","is_two_plus_two"] as const) {
+    if(!(field in body)) continue;
+    if(typeof body[field]!=="boolean") throw new Error("Invalid dance structure option.");
+    values[field]=body[field] as boolean;
+  }
   if ("poll_enabled" in body) {
     if (typeof body.poll_enabled !== "boolean") throw new Error("Invalid poll publication status.");
     values.poll_enabled=body.poll_enabled;
