@@ -11,10 +11,19 @@ import {
   useRouter,
 } from "next/navigation";
 
+import { MetadataInputs, metadataFromDance, metadataPayload, emptyMetadata, type MetadataFields } from "../metadata-inputs";
+
 type LineDance = {
   id: string;
   name: string;
   also_known_as: string | null;
+  choreographer?: string | null;
+  counts?: number | null;
+  walls?: number | null;
+  tags?: number | null;
+  restarts?: number | null;
+  technical_level?: number | null;
+  technical_sublevel?: number | null;
   created_at?: string;
   updated_at?: string;
 };
@@ -106,6 +115,8 @@ export default function LineDanceSongsPage() {
 
   const [editAlsoKnownAs, setEditAlsoKnownAs] =
     useState("");
+
+  const [editMetadata,setEditMetadata]=useState<MetadataFields>(emptyMetadata);
 
   const [savingDance, setSavingDance] =
     useState(false);
@@ -280,6 +291,7 @@ export default function LineDanceSongsPage() {
 
     setEditName(lineDance.name);
     setEditAlsoKnownAs(lineDance.also_known_as ?? "");
+    setEditMetadata(metadataFromDance(lineDance));
     setEditingDance(true);
     setError("");
     setMessage("");
@@ -316,6 +328,7 @@ export default function LineDanceSongsPage() {
           body: JSON.stringify({
             name: cleanedName,
             alsoKnownAs: editAlsoKnownAs,
+            ...metadataPayload(editMetadata),
           }),
         }
       );
@@ -729,6 +742,7 @@ export default function LineDanceSongsPage() {
                   className="w-full border-2 border-white/15 bg-black px-4 py-3 text-white outline-none transition placeholder:text-white/20 focus:border-[#c4202f]"
                 />
               </label>
+              <MetadataInputs value={editMetadata} onChange={setEditMetadata} disabled={savingDance}/>
             </div>
 
             <div className="flex flex-wrap justify-end gap-2 border-t border-white/15 px-5 py-4 sm:px-7">
@@ -760,7 +774,7 @@ export default function LineDanceSongsPage() {
               </p>
 
               <h2 className="font-heading mt-1 text-3xl uppercase tracking-[0.05em] text-white sm:text-4xl">
-                Associated Songs
+                Original Songs & Song Swaps
               </h2>
             </div>
 
