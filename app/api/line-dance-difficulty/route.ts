@@ -3,6 +3,8 @@ import { randomUUID } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
+const MAX_RATING_GAP = 300;
+const MAX_SEED_GAP = 400;
 const COOKIE = "big_iron_difficulty_voter";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fields = "id,library_dance_id,name,also_known_as,choreographer,counts,walls,stepsheet_url,technical_level,technical_sublevel,rating,comparisons,songs,tags,restarts,poll_enabled,seed_elo,is_phrased,is_two_plus_two";
@@ -50,14 +52,14 @@ export async function GET(request: NextRequest) {
         if (voted.has(key) || skipped.has(key)) continue;
         const gap=Math.abs(a.rating-b.rating);
         const seedGap=Math.abs(a.seed_elo-b.seed_elo);
-        if(gap>250 || seedGap>400) continue;
+        if(gap>MAX_RATING_GAP || seedGap>MAX_SEED_GAP) continue;
         const priority=gap/25+Math.log2(1+a.comparisons)+Math.log2(1+b.comparisons)+Math.random()*2;
         if (!pair || priority<pair.priority) pair={a:a.id,b:b.id,priority};
       }
     }
     const restore=(request.nextUrl.searchParams.get("restore")||"").split(",");
     const ra=eligible.find(d=>d.id===restore[0]), rb=eligible.find(d=>d.id===restore[1]);
-    const restored=restore.length===2&&ra&&rb&&ra.id!==rb.id&&Math.abs(ra.rating-rb.rating)<=250&&Math.abs(ra.seed_elo-rb.seed_elo)<=400&&!voted.has([...restore].sort().join(":"))?restore:null;
+    const restored=restore.length===2&&ra&&rb&&ra.id!==rb.id&&Math.abs(ra.rating-rb.rating)<=MAX_RATING_GAP&&Math.abs(ra.seed_elo-rb.seed_elo)<=MAX_SEED_GAP&&!voted.has([...restore].sort().join(":"))?restore:null;
     const matchup=restored ?? (pair ? (Math.random()<0.5 ? [pair.a,pair.b] : [pair.b,pair.a]) : null);
     return attach(NextResponse.json({ dances, matchup, votesCast: votes.length, lastVoteId: votes.length?String(votes[votes.length-1].id):null }),id);
   } catch {
