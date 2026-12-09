@@ -12,12 +12,17 @@ function technical(d: Dance) {
   return d.technical_level ? [d.technical_sublevel ? sublevels[d.technical_sublevel-1] : "", levels[d.technical_level-1]].filter(Boolean).join(" ") : "Unclassified";
 }
 function structure(d: Dance) { return [d.counts ? `${d.counts} counts` : null, d.walls ? `${d.walls} walls` : null].filter(Boolean).join(" · "); }
+function safeStepsheetUrl(value: string | null) {
+  if(!value)return null;
+  try { const url=new URL(value); return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password?url.href:null; } catch { return null; }
+}
 function DanceDetails({dance:d}:{dance:Dance}) {
+  const stepsheet=safeStepsheetUrl(d.stepsheet_url);
   const original=d.songs.filter(s=>s.is_original_song===true);
   const swaps=d.songs.filter(s=>s.is_original_song===false);
   const unspecified=d.songs.filter(s=>s.is_original_song==null);
   return <div className="mt-4 grid gap-4 border-t border-white/10 pt-4 text-sm text-white/65 sm:grid-cols-2">
-    <dl className="space-y-2"><div><dt className="text-xs uppercase tracking-wider text-white/45">Choreographer</dt><dd>{d.choreographer||"Not listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Counts / walls</dt><dd>{d.counts??"Not listed"} / {d.walls??"Not listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Tags / restarts</dt><dd>{d.tags??"Not listed"} / {d.restarts??"Not listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Also known as</dt><dd>{d.also_known_as||"None listed"}</dd></div></dl>
+    <dl className="space-y-2"><div><dt className="text-xs uppercase tracking-wider text-white/45">Choreographer</dt><dd>{d.choreographer||"Not listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Counts / walls</dt><dd>{d.counts??"Not listed"} / {d.walls??"Not listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Tags / restarts</dt><dd>{d.tags??"Not listed"} / {d.restarts??"Not listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Also known as</dt><dd>{d.also_known_as||"None listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Stepsheet</dt><dd>{stepsheet?<a className="underline decoration-white/30 underline-offset-2 hover:text-white" href={stepsheet} target="_blank" rel="noopener noreferrer">View stepsheet ↗</a>:"Not listed"}</dd></div></dl>
     <div className="space-y-3">{[{title:"Original song",songs:original},{title:"Song swaps",songs:swaps},{title:"Other connected songs",songs:unspecified}].filter(g=>g.title!=="Other connected songs"||g.songs.length).map(g=><div key={g.title}><h4 className="text-xs font-bold uppercase tracking-wider text-white/45">{g.title}</h4>{g.songs.length?<ul className="mt-1 space-y-1">{g.songs.map(s=><li key={s.id}>{/^[A-Za-z0-9]{22}$/.test(s.spotify_track_id)?<a className="underline decoration-white/30 underline-offset-2 hover:text-white" href={"https://open.spotify.com/track/"+s.spotify_track_id} target="_blank" rel="noreferrer">{s.track_name} — {s.artist_name}</a>:<span>{s.track_name} — {s.artist_name}</span>}</li>)}</ul>:<p>None listed</p>}</div>)}</div>
   </div>;
 }

@@ -18,6 +18,7 @@ type LineDance = {
   name: string;
   also_known_as: string | null;
   choreographer?: string | null;
+  stepsheet_url?: string | null;
   counts?: number | null;
   walls?: number | null;
   tags?: number | null;
