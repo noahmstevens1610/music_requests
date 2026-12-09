@@ -3,19 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-type Song = { id: string; spotify_track_id: string; track_name: string; artist_name: string; is_original_song: boolean | null };
-type Dance = { id: string; library_dance_id: string; name: string; also_known_as: string | null; counts: number | null; walls: number | null; tags: number | null; restarts: number | null; songs: Song[]; choreographer: string | null; stepsheet_url: string | null; technical_level: number | null; technical_sublevel: number | null; rating: number; comparisons: number; poll_enabled: boolean; seed_elo: number | null };
+import { dancePath, technical, structure, safeStepsheetUrl, type Dance } from "@/lib/dance-catalog";
 type Poll = { dances: Dance[]; matchup: string[] | null; votesCast: number };
-const levels = ["Absolute Beginner","Beginner","Improver","Intermediate","Advanced"];
-const sublevels = ["Low","Medium","High"];
-function technical(d: Dance) {
-  return d.technical_level ? [d.technical_sublevel ? sublevels[d.technical_sublevel-1] : "", levels[d.technical_level-1]].filter(Boolean).join(" ") : "Unclassified";
-}
-function structure(d: Dance) { return [d.counts ? `${d.counts} counts` : null, d.walls ? `${d.walls} walls` : null].filter(Boolean).join(" · "); }
-function safeStepsheetUrl(value: string | null) {
-  if(!value)return null;
-  try { const url=new URL(value); return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password?url.href:null; } catch { return null; }
-}
 function DanceDetails({dance:d}:{dance:Dance}) {
   const stepsheet=safeStepsheetUrl(d.stepsheet_url);
   const original=d.songs.filter(s=>s.is_original_song===true);
