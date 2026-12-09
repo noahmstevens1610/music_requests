@@ -147,6 +147,16 @@ export const defaultSiteContent: SiteContent = {
       number: "04",
       visible: true,
     },
+    {
+      label: "Line Dance Difficulty",
+      title: "Rate the dances",
+      description: "Compare line dances, vote on difficulty, and explore community rankings.",
+      href: "/linedancedifficulty",
+      external: false,
+      action: "Open difficulty poll",
+      number: "05",
+      visible: true,
+    },
   ],
   event: {
     visible: true,

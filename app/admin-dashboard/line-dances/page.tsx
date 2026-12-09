@@ -7,10 +7,34 @@ type LineDance = {
   id: string;
   name: string;
   also_known_as: string | null;
+  choreographer?: string | null;
+  counts?: number | null;
+  walls?: number | null;
+  technical_level?: number | null;
+  technical_sublevel?: number | null;
   created_at: string;
   updated_at: string;
   song_names: string[];
 };
+
+type MetadataFields = { choreographer: string; counts: string; walls: string; technical_level: string; technical_sublevel: string };
+const emptyMetadata: MetadataFields = {choreographer:"",counts:"",walls:"",technical_level:"",technical_sublevel:""};
+function metadataFromDance(d: LineDance): MetadataFields {
+  return {choreographer:d.choreographer??"",counts:d.counts?.toString()??"",walls:d.walls?.toString()??"",technical_level:d.technical_level?.toString()??"",technical_sublevel:d.technical_sublevel?.toString()??""};
+}
+function metadataPayload(v: MetadataFields) {
+  return {choreographer:v.choreographer,counts:v.counts?Number(v.counts):null,walls:v.walls?Number(v.walls):null,technical_level:v.technical_level?Number(v.technical_level):null,technical_sublevel:v.technical_level&&v.technical_sublevel?Number(v.technical_sublevel):null};
+}
+function MetadataInputs({value,onChange,disabled=false}:{value:MetadataFields;onChange:(v:MetadataFields)=>void;disabled?:boolean}) {
+ const input="w-full border-2 border-white/15 bg-black px-4 py-3 text-white outline-none focus:border-[#c4202f]";
+ const label="mb-2 block text-xs font-bold uppercase tracking-wider text-white/60";
+ return <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2">
+  <label className="sm:col-span-2"><span className={label}>Choreographer(s)</span><input className={input} disabled={disabled} maxLength={300} value={value.choreographer} onChange={e=>onChange({...value,choreographer:e.target.value})}/></label>
+  {(["counts","walls"] as const).map(k=><label key={k}><span className={label}>{k}</span><input className={input} type="number" min={1} max={10000} step={1} disabled={disabled} value={value[k]} onChange={e=>onChange({...value,[k]:e.target.value})}/></label>)}
+  <label><span className={label}>Technical difficulty</span><select className={input} value={value.technical_level} disabled={disabled} onChange={e=>onChange({...value,technical_level:e.target.value,technical_sublevel:e.target.value?value.technical_sublevel:""})}><option value="">Unclassified</option>{["Absolute Beginner","Beginner","Improver","Intermediate","Advanced"].map((n,i)=><option key={n} value={i+1}>{n}</option>)}</select></label>
+  <label><span className={label}>Subdivision</span><select className={input} value={value.technical_sublevel} disabled={disabled||!value.technical_level} onChange={e=>onChange({...value,technical_sublevel:e.target.value})}><option value="">Not assigned</option>{["Low","Medium","High"].map((n,i)=><option key={n} value={i+1}>{n}</option>)}</select></label>
+ </div>;
+}
 
 export default function LineDancesPage() {
   const router = useRouter();
@@ -18,6 +42,8 @@ export default function LineDancesPage() {
   const [lineDances, setLineDances] = useState<LineDance[]>([]);
   const [name, setName] = useState("");
   const [alsoKnownAs, setAlsoKnownAs] = useState("");
+  const [metadata,setMetadata]=useState<MetadataFields>(emptyMetadata);
+  const [editMetadata,setEditMetadata]=useState<MetadataFields>(emptyMetadata);
   const [searchQuery, setSearchQuery] = useState("");
 
   const [loading, setLoading] = useState(true);
@@ -206,6 +232,7 @@ export default function LineDancesPage() {
         body: JSON.stringify({
           name,
           alsoKnownAs,
+          ...metadataPayload(metadata),
         }),
       });
 
@@ -238,6 +265,7 @@ export default function LineDancesPage() {
 
       setName("");
       setAlsoKnownAs("");
+      setMetadata(emptyMetadata);
       setMessage(`"${newLineDance.name}" was created.`);
     } catch (error) {
       setError(
@@ -254,6 +282,7 @@ export default function LineDancesPage() {
     setEditingId(lineDance.id);
     setEditName(lineDance.name);
     setEditAlsoKnownAs(lineDance.also_known_as ?? "");
+    setEditMetadata(metadataFromDance(lineDance));
     setError("");
     setMessage("");
   }
@@ -262,6 +291,7 @@ export default function LineDancesPage() {
     setEditingId(null);
     setEditName("");
     setEditAlsoKnownAs("");
+    setEditMetadata(emptyMetadata);
   }
 
   async function updateLineDance(lineDance: LineDance) {
@@ -287,6 +317,7 @@ export default function LineDancesPage() {
           body: JSON.stringify({
             name: cleanedName,
             alsoKnownAs: editAlsoKnownAs,
+            ...metadataPayload(editMetadata),
           }),
         }
       );
@@ -404,6 +435,7 @@ export default function LineDancesPage() {
       const searchableValues = [
         lineDance.name,
         lineDance.also_known_as ?? "",
+        lineDance.choreographer ?? "",
         ...lineDance.song_names,
       ];
 
@@ -537,6 +569,7 @@ export default function LineDancesPage() {
               </span>
             </label>
 
+            <MetadataInputs value={metadata} onChange={setMetadata} disabled={saving}/>
             <div className="lg:col-span-2">
               <button
                 type="submit"
@@ -715,12 +748,14 @@ export default function LineDancesPage() {
                             to remove every AKA name.
                           </span>
                         </label>
+                        <MetadataInputs value={editMetadata} onChange={setEditMetadata} disabled={isUpdating}/>
                       </div>
                     ) : (
                       <div className="min-w-0">
                         <h3 className="font-heading truncate text-xl font-black text-white sm:text-2xl">
                           {lineDance.name}
                         </h3>
+                        <p className="mt-2 text-sm text-white/60">{[lineDance.choreographer,lineDance.counts?lineDance.counts+" counts":null,lineDance.walls?lineDance.walls+" walls":null].filter(Boolean).join(" · ")||"Choreography details not yet listed"}</p>
 
                         {alternateNames.length > 0 ? (
                           <div className="mt-3 flex flex-wrap gap-2">
