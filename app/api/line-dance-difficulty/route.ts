@@ -56,7 +56,8 @@ export async function GET(request: NextRequest) {
       }
     }
     const restore=(request.nextUrl.searchParams.get("restore")||"").split(",");
-    const restored=restore.length===2&&restore[0]!==restore[1]&&restore.every(id=>uuid.test(id)&&eligible.some(d=>d.id===id))&&!voted.has([...restore].sort().join(":"))?restore:null;
+    const ra=eligible.find(d=>d.id===restore[0]), rb=eligible.find(d=>d.id===restore[1]);
+    const restored=restore.length===2&&ra&&rb&&ra.id!==rb.id&&Math.abs(ra.rating-rb.rating)<=250&&Math.abs(ra.seed_elo-rb.seed_elo)<=400&&!voted.has([...restore].sort().join(":"))?restore:null;
     const matchup=restored ?? (pair ? (Math.random()<0.5 ? [pair.a,pair.b] : [pair.b,pair.a]) : null);
     return attach(NextResponse.json({ dances, matchup, votesCast: votes.length, lastVoteId: votes.length?String(votes[votes.length-1].id):null }),id);
   } catch {
