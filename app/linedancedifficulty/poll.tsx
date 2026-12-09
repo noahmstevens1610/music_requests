@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { dancePath, technical, structure, countsDisplay, wallsDisplay, safeStepsheetUrl, type Dance } from "@/lib/dance-catalog";
-type Poll = { dances: Dance[]; matchup: string[] | null; votesCast: number };
+type Poll = { dances: Dance[]; matchup: string[] | null; votesCast: number; lastVoteId: string | null };
 function DanceDetails({dance:d}:{dance:Dance}) {
   const stepsheet=safeStepsheetUrl(d.stepsheet_url);
   return <div className="mt-4 grid gap-4 border-t border-white/10 pt-4 text-sm text-white/65 sm:grid-cols-2">
@@ -20,8 +20,8 @@ export default function DifficultyPoll({initialTab="poll"}:{initialTab?:"poll"|"
   const [skipped,setSkipped]=useState<string[]>([]);
   const [notice,setNotice]=useState("");
   const [tab,setTab]=useState<"poll"|"rankings">(initialTab);
-  const load=useCallback(async()=>{
-    const response=await fetch("/api/line-dance-difficulty",{cache:"no-store"});
+  const load=useCallback(async(restore?:string[])=>{
+    const response=await fetch("/api/line-dance-difficulty"+(restore?"?restore="+encodeURIComponent(restore.join(",")):""),{cache:"no-store"});
     const result=await response.json();
     if(!response.ok) throw new Error(result.error || "Could not load polls.");
     setData(result);
@@ -41,6 +41,18 @@ export default function DifficultyPoll({initialTab="poll"}:{initialTab?:"poll"|"
       await load();
     } catch(e) { setError(e instanceof Error?e.message:"Vote failed."); }
     finally{setBusy(false);}
+  }
+  async function undo(){
+    if(busy||!data?.lastVoteId)return;
+    setBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/line-dance-difficulty",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({voteId:data.lastVoteId})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"Could not undo vote.");
+      setData(null);
+      setNotice("Last vote undone.");
+      await load(result.matchup);
+    }catch(e){setError(e instanceof Error?e.message:"Could not undo vote.");}finally{setBusy(false);}
   }
   async function skip(){
     if(busy||!a||!b)return;
@@ -83,6 +95,7 @@ export default function DifficultyPoll({initialTab="poll"}:{initialTab?:"poll"|"
             <span className="mt-3 grid w-full grid-cols-2 gap-1 text-xs text-white/80 sm:gap-2 sm:text-sm">{[["Counts",countsDisplay(d)],["Walls",wallsDisplay(d)],["Tags",d.tags],["Restarts",d.restarts]].map(([label,value])=><span key={label} className="min-w-0 border border-white/10 px-1 py-1.5 sm:px-3 sm:py-2"><span className="block text-[10px] text-white/50 sm:text-xs">{label}</span>{value??"Not listed"}</span>)}</span>
           </button><Link href={dancePath(d)} className="border border-white/20 px-1 py-3 text-center text-[10px] font-bold uppercase tracking-wider text-[#e67d86] hover:border-[#c4202f] sm:px-4 sm:text-xs" aria-label={"View "+d.name+" profile"}>View profile →</Link></div>)}
         </div><div className="mt-4 flex flex-wrap gap-3"><button type="button" disabled={busy} onClick={()=>vote(0)} className={button}>About equal</button><button type="button" disabled={busy} onClick={skip} className={button}>I don't know both / skip</button></div></>:data&&<div className="mt-6 text-white/65"><p>{eligibleCount<2?"The poll is waiting for more dances to be classified and published.":skipped.length?"No more unskipped comparisons between similarly rated dances.":"No new comparisons between similarly rated dances are available for you right now."}</p>{skipped.length>0&&<button className={button+" mt-4"} onClick={()=>load().catch(e=>setError(e.message))}>Reset skipped pairs</button>}<button className={button+" mt-4 ml-2"} onClick={()=>setTab("rankings")}>See rankings</button></div>}
+        {data&&<div className="mt-4"><button type="button" disabled={busy||!data.lastVoteId} onClick={undo} className={button}>↶ Undo last vote</button></div>}
       </section>}
       {tab==="rankings"&&<section className="mt-8">
         <div className="flex flex-wrap items-end justify-between gap-5"><div><h2 className="font-heading text-4xl uppercase">Community rankings</h2><p className="mt-2 text-sm text-white/60">Hardest to easiest · higher Elo means greater perceived difficulty.</p></div><label className="w-full sm:w-auto"><span className="sr-only">Search dances</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Dance, AKA, choreographer or song" className="w-full border border-white/20 bg-[#111] px-4 py-3 text-sm text-white"/></label></div>
