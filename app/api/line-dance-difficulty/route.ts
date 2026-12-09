@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 export const dynamic = "force-dynamic";
-const MAX_RATING_GAP = 150;
+const MAX_RATING_GAP = 250;
 const MAX_SEED_GAP = 400;
 const COOKIE = "big_iron_difficulty_voter";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
