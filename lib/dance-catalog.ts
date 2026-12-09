@@ -7,6 +7,14 @@ const sublevels = ["Low","Medium","High"];
 export function technical(d: Dance) {
   return d.technical_level ? [d.technical_sublevel ? sublevels[d.technical_sublevel-1] : "", levels[d.technical_level-1]].filter(Boolean).join(" ") : "Unclassified";
 }
+// All 15 subdivisions are spaced 100 points apart, from 300 to 1700.
+export function difficultyFromRating(rating: number) {
+  const index=Math.max(0,Math.min(14,Math.round((rating-300)/100)));
+  return sublevels[index%3]+" "+levels[Math.floor(index/3)];
+}
+export function difficultyPosition(rating: number) {
+  return Math.max(0,Math.min(100,(rating-300)/1400*100));
+}
 export function countsDisplay(d: Dance) { return d.counts==null?null:String(d.counts)+(d.is_phrased?" (Phrased)":""); }
 export function wallsDisplay(d: Dance) { return d.walls==null?null:String(d.walls)+(d.is_two_plus_two?" (2+2)":""); }
 export function structure(d: Dance) { return [d.counts!=null?countsDisplay(d)+" counts":null,d.walls!=null?wallsDisplay(d)+" walls":null].filter(Boolean).join(" · "); }
