@@ -26,11 +26,13 @@ export async function GET(request: NextRequest) {
     const { data: votes, error: voteError } = await supabaseAdmin.from("difficulty_votes").select("dance_low,dance_high").eq("voter_id", id);
     if (voteError) throw voteError;
     const voted = new Set(votes.map(v => [v.dance_low,v.dance_high].sort().join(":")));
+    const skipped = new Set((request.nextUrl.searchParams.get("skip") || "").slice(0,16000).split(","));
     const pairs: { a: string; b: string; priority: number }[] = [];
     for (let i=0; i<dances.length; i++) {
       for (let j=i+1; j<dances.length; j++) {
         const a=dances[i], b=dances[j];
-        if (voted.has([a.id,b.id].sort().join(":"))) continue;
+        const key = [a.id,b.id].sort().join(":");
+        if (voted.has(key) || skipped.has(key)) continue;
         pairs.push({a:a.id,b:b.id,priority:a.comparisons+b.comparisons+Math.random()*3});
       }
     }
