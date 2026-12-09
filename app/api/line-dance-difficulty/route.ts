@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     }
     const votes = [];
     for(let offset=0;;offset+=500){
-      const {data,error}=await supabaseAdmin.from("difficulty_votes").select("dance_low,dance_high").eq("voter_id",id).order("id").range(offset,offset+499);
+      const {data,error}=await supabaseAdmin.from("difficulty_votes").select("id,dance_low,dance_high").eq("voter_id",id).order("id").range(offset,offset+499);
       if(error) throw error;
       votes.push(...data);
       if(data.length<500) break;
@@ -55,8 +55,10 @@ export async function GET(request: NextRequest) {
         if (!pair || priority<pair.priority) pair={a:a.id,b:b.id,priority};
       }
     }
-    const matchup=pair ? (Math.random()<0.5 ? [pair.a,pair.b] : [pair.b,pair.a]) : null;
-    return attach(NextResponse.json({ dances, matchup, votesCast: votes.length }),id);
+    const restore=(request.nextUrl.searchParams.get("restore")||"").split(",");
+    const restored=restore.length===2&&restore[0]!==restore[1]&&restore.every(id=>uuid.test(id)&&eligible.some(d=>d.id===id))&&!voted.has([...restore].sort().join(":"))?restore:null;
+    const matchup=restored ?? (pair ? (Math.random()<0.5 ? [pair.a,pair.b] : [pair.b,pair.a]) : null);
+    return attach(NextResponse.json({ dances, matchup, votesCast: votes.length, lastVoteId: votes.length?String(votes[votes.length-1].id):null }),id);
   } catch {
     return failure("Difficulty polling is temporarily unavailable.");
   }
@@ -78,4 +80,19 @@ export async function POST(request: NextRequest) {
     if(!data) return failure("You already voted on this pair.",409);
     return attach(NextResponse.json({ok:true}),id);
   } catch { return failure("Could not save your vote."); }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const origin=request.headers.get("origin");
+    if(origin && origin!==request.nextUrl.origin && origin!=="https://bigironswing.com" && origin!=="https://www.bigironswing.com") return failure("Invalid origin.",403);
+    const id=request.cookies.get(COOKIE)?.value;
+    if(!id||!uuid.test(id)) return failure("Refresh the page before undoing a vote.",400);
+    const body=await request.json().catch(()=>null);
+    if(!body||typeof body.voteId!=="string"||!/^\d{1,18}$/.test(body.voteId)) return failure("Invalid vote.",400);
+    const {data,error}=await supabaseAdmin.rpc("undo_last_difficulty_vote",{p_voter:id,p_expected_id:body.voteId});
+    if(error)return failure("Could not undo your vote.");
+    if(!data)return failure("Your last vote changed or was already undone. Refresh the poll.",409);
+    return attach(NextResponse.json({ok:true,matchup:data.matchup}),id);
+  } catch { return failure("Could not undo your vote."); }
 }
