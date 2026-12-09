@@ -40,13 +40,18 @@ export async function GET(request: NextRequest) {
     const voted = new Set(votes.map(v => [v.dance_low,v.dance_high].sort().join(":")));
     const skipped = new Set((request.nextUrl.searchParams.get("skip") || "").slice(0,16000).split(","));
     const eligible=dances.filter(d=>d.poll_enabled && d.seed_elo!=null);
+    // Compare nearby ratings, prioritizing close and under-compared dances.
+    // Never widen the window to fill the poll with obvious mismatches.
     let pair: { a: string; b: string; priority: number } | undefined;
     for (let i=0; i<eligible.length; i++) {
       for (let j=i+1; j<eligible.length; j++) {
         const a=eligible[i], b=eligible[j];
         const key = [a.id,b.id].sort().join(":");
         if (voted.has(key) || skipped.has(key)) continue;
-        const priority=a.comparisons+b.comparisons+Math.random()*3;
+        const gap=Math.abs(a.rating-b.rating);
+        const seedGap=Math.abs(a.seed_elo-b.seed_elo);
+        if(gap>250 || seedGap>400) continue;
+        const priority=gap/25+Math.log2(1+a.comparisons)+Math.log2(1+b.comparisons)+Math.random()*2;
         if (!pair || priority<pair.priority) pair={a:a.id,b:b.id,priority};
       }
     }
