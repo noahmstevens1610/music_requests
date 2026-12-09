@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/admin-session";
 import { supabaseAdmin } from "@/lib/supabase-admin";
+import { parseDanceMetadata } from "@/lib/dance-metadata";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
@@ -55,10 +56,13 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   }
 
   const alsoKnownAs = cleanAlternateNames(body.alsoKnownAs);
+  let metadata;
+  try { metadata=parseDanceMetadata(body); } catch (e) { return NextResponse.json({error:e instanceof Error?e.message:"Invalid metadata."},{status:400}); }
 
   const { data: lineDance, error: updateError } = await supabaseAdmin
     .from("line_dances")
     .update({
+      ...metadata,
       name,
       also_known_as: alsoKnownAs,
     })
