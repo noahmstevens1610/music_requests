@@ -24,6 +24,7 @@ type LineDance = {
   restarts?: number | null;
   technical_level?: number | null;
   technical_sublevel?: number | null;
+  poll_enabled?: boolean;
   created_at?: string;
   updated_at?: string;
 };
