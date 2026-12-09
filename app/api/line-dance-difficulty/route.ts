@@ -41,7 +41,17 @@ export async function GET(request: NextRequest) {
     }
     const voted = new Set(votes.map(v => [v.dance_low,v.dance_high].sort().join(":")));
     const skipped = new Set((request.nextUrl.searchParams.get("skip") || "").slice(0,16000).split(","));
-    const eligible=dances.filter(d=>d.poll_enabled && d.seed_elo!=null);
+    const unknown = new Set<string>();
+    const now=new Date().toISOString();
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabaseAdmin.from("difficulty_unknown_dances").select("dance_id").eq("voter_id",id).gt("expires_at",now).order("dance_id").range(offset,offset+499);
+      if(error)throw error;
+      for(const row of data)unknown.add(row.dance_id);
+      if(data.length<500)break;
+    }
+    const published=dances.filter(d=>d.poll_enabled && d.seed_elo!=null);
+    const eligible=published.filter(d=>!unknown.has(d.id));
+    const hiddenCount=published.length-eligible.length;
     // Compare nearby ratings, prioritizing close and under-compared dances.
     // Never widen the window to fill the poll with obvious mismatches.
     let pair: { a: string; b: string; priority: number } | undefined;
@@ -61,7 +71,7 @@ export async function GET(request: NextRequest) {
     const ra=eligible.find(d=>d.id===restore[0]), rb=eligible.find(d=>d.id===restore[1]);
     const restored=restore.length===2&&ra&&rb&&ra.id!==rb.id&&Math.abs(ra.rating-rb.rating)<=MAX_RATING_GAP&&Math.abs(ra.seed_elo-rb.seed_elo)<=MAX_SEED_GAP&&!voted.has([...restore].sort().join(":"))?restore:null;
     const matchup=restored ?? (pair ? (Math.random()<0.5 ? [pair.a,pair.b] : [pair.b,pair.a]) : null);
-    return attach(NextResponse.json({ dances, matchup, votesCast: votes.length, lastVoteId: votes.length?String(votes[votes.length-1].id):null }),id);
+    return attach(NextResponse.json({ dances, matchup, votesCast: votes.length, hiddenCount, lastVoteId: votes.length?String(votes[votes.length-1].id):null }),id);
   } catch {
     return failure("Difficulty polling is temporarily unavailable.");
   }
@@ -98,4 +108,19 @@ export async function DELETE(request: NextRequest) {
     if(!data)return failure("Your last vote changed or was already undone. Refresh the poll.",409);
     return attach(NextResponse.json({ok:true,matchup:data.matchup}),id);
   } catch { return failure("Could not undo your vote."); }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const origin=request.headers.get("origin");
+    if(origin && origin!==request.nextUrl.origin && origin!=="https://bigironswing.com" && origin!=="https://www.bigironswing.com") return failure("Invalid origin.",403);
+    const id=request.cookies.get(COOKIE)?.value;
+    if(!id||!uuid.test(id))return failure("Refresh the page before hiding a dance.",400);
+    const body=await request.json().catch(()=>null);
+    if(!body||typeof body.danceId!=="string"||!uuid.test(body.danceId))return failure("Invalid dance.",400);
+    const {data,error}=await supabaseAdmin.rpc("mark_difficulty_dance_unknown",{p_voter:id,p_dance:body.danceId});
+    if(error)return failure("Could not hide this dance.");
+    if(!data)return failure("This dance is no longer available.",400);
+    return attach(NextResponse.json({ok:true}),id);
+  }catch{return failure("Could not hide this dance.");}
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { dancePath, technical, structure, countsDisplay, wallsDisplay, safeStepsheetUrl, type Dance } from "@/lib/dance-catalog";
-type Poll = { dances: Dance[]; matchup: string[] | null; votesCast: number; lastVoteId: string | null };
+type Poll = { dances: Dance[]; matchup: string[] | null; votesCast: number; lastVoteId: string | null; hiddenCount: number };
 function DanceDetails({dance:d}:{dance:Dance}) {
   const stepsheet=safeStepsheetUrl(d.stepsheet_url);
   return <div className="mt-4 grid gap-4 border-t border-white/10 pt-4 text-sm text-white/65 sm:grid-cols-2">
@@ -54,6 +54,21 @@ export default function DifficultyPoll({initialTab="poll"}:{initialTab?:"poll"|"
       await load(result.matchup);
     }catch(e){setError(e instanceof Error?e.message:"Could not undo vote.");}finally{setBusy(false);}
   }
+  async function unknownDance(d:Dance){
+    if(busy||!a||!b)return;
+    setBusy(true);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/line-dance-difficulty",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({danceId:d.id})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||"Could not hide this dance.");
+      setData(null);
+      setNotice(d.name+" is hidden from your comparisons for 24 hours.");
+      const next=await fetch("/api/line-dance-difficulty?skip="+encodeURIComponent(skipped.join(",")),{cache:"no-store"});
+      const nextData=await next.json();
+      if(!next.ok)throw new Error(nextData.error||"Could not load a new comparison.");
+      setData(nextData);
+    }catch(e){setError(e instanceof Error?e.message:"Could not hide this dance.");}finally{setBusy(false);}
+  }
   async function skip(){
     if(busy||!a||!b)return;
     setBusy(true);setError("");setNotice("");
@@ -93,8 +108,9 @@ export default function DifficultyPoll({initialTab="poll"}:{initialTab?:"poll"|"
           {[a,b].map((d,i)=><div key={d.id} className="flex min-w-0 flex-col gap-2"><button type="button" disabled={busy} onClick={()=>vote(i===0?1:-1)} className="flex min-h-40 min-w-0 flex-1 flex-col self-stretch break-words border border-white/20 bg-black p-2.5 text-left sm:p-6 transition hover:border-[#c4202f] hover:bg-[#c4202f]/10 focus-visible:outline-2 focus-visible:outline-[#e67d86] disabled:opacity-40">
             <span className="block text-xs font-black uppercase tracking-widest text-[#e67d86]">Dance {i+1}</span><span className="font-heading mt-2 block w-full text-xl leading-tight uppercase sm:mt-3 sm:text-4xl">{d.name}</span>{d.also_known_as&&<span className="mt-1 block w-full text-sm font-bold leading-snug text-white/90 sm:text-xl">AKA: {d.also_known_as}</span>}<span className="mt-3 block w-full text-xs text-white/75 sm:mt-4 sm:text-sm"><span className="text-white/50">Choreographer: </span>{d.choreographer||"Not listed"}</span>
             <span className="mt-3 grid w-full grid-cols-2 gap-1 text-xs text-white/80 sm:gap-2 sm:text-sm">{[["Counts",countsDisplay(d)],["Walls",wallsDisplay(d)],["Tags",d.tags],["Restarts",d.restarts]].map(([label,value])=><span key={label} className="min-w-0 border border-white/10 px-1 py-1.5 sm:px-3 sm:py-2"><span className="block text-[10px] text-white/50 sm:text-xs">{label}</span>{value??"Not listed"}</span>)}</span>
-          </button><Link href={dancePath(d)} className="border border-white/20 px-1 py-3 text-center text-[10px] font-bold uppercase tracking-wider text-[#e67d86] hover:border-[#c4202f] sm:px-4 sm:text-xs" aria-label={"View "+d.name+" profile"}>View profile →</Link></div>)}
-        </div><div className="mt-4 flex flex-wrap gap-3"><button type="button" disabled={busy} onClick={()=>vote(0)} className={button}>About equal</button><button type="button" disabled={busy} onClick={skip} className={button}>I don't know both / skip</button></div></>:data&&<div className="mt-6 text-white/65"><p>{eligibleCount<2?"The poll is waiting for more dances to be classified and published.":skipped.length?"No more unskipped comparisons between similarly rated dances.":"No new comparisons between similarly rated dances are available for you right now."}</p>{skipped.length>0&&<button className={button+" mt-4"} onClick={()=>load().catch(e=>setError(e.message))}>Reset skipped pairs</button>}<button className={button+" mt-4 ml-2"} onClick={()=>setTab("rankings")}>See rankings</button></div>}
+          </button><button type="button" disabled={busy} onClick={()=>unknownDance(d)} aria-label={"I don’t know "+d.name} className="min-h-11 border border-white/20 px-2 py-2 text-center text-xs font-bold leading-snug text-white/80 transition hover:border-[#c4202f] hover:text-white disabled:opacity-40">I don&apos;t know this dance</button><Link href={dancePath(d)} className="border border-white/20 px-1 py-3 text-center text-[10px] font-bold uppercase tracking-wider text-[#e67d86] hover:border-[#c4202f] sm:px-4 sm:text-xs" aria-label={"View "+d.name+" profile"}>View profile →</Link></div>)}
+        </div><div className="mt-4 flex flex-wrap gap-3"><button type="button" disabled={busy} onClick={()=>vote(0)} className={button}>About equal</button><button type="button" disabled={busy} onClick={skip} className={button}>Skip comparison</button></div></>:data&&<div className="mt-6 text-white/65"><p>{eligibleCount<2?"The poll is waiting for more dances to be classified and published.":skipped.length?"No more unskipped comparisons between similarly rated dances.":"No new comparisons between similarly rated dances are available for you right now."}</p>{skipped.length>0&&<button className={button+" mt-4"} onClick={()=>load().catch(e=>setError(e.message))}>Reset skipped pairs</button>}<button className={button+" mt-4 ml-2"} onClick={()=>setTab("rankings")}>See rankings</button></div>}
+        {!!data?.hiddenCount&&<p className="mt-4 text-xs text-white/55">{data.hiddenCount} {data.hiddenCount===1?"dance":"dances"} temporarily hidden from your comparisons. They become eligible again 24 hours after being marked unknown.</p>}
         {data&&<div className="mt-4"><button type="button" disabled={busy||!data.lastVoteId} onClick={undo} className={button}>↶ Undo last vote</button></div>}
       </section>}
       {tab==="rankings"&&<section className="mt-8">
