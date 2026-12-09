@@ -16,14 +16,14 @@ function DanceDetails({dance:d}:{dance:Dance}) {
   </div>;
 }
 const button = "border border-white/20 px-5 py-3 text-xs font-black uppercase tracking-wider transition hover:border-[#c4202f] hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed";
-export default function DifficultyPoll() {
+export default function DifficultyPoll({initialTab="poll"}:{initialTab?:"poll"|"rankings"}) {
   const [data,setData]=useState<Poll|null>(null);
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
   const [query,setQuery]=useState("");
   const [skipped,setSkipped]=useState<string[]>([]);
   const [notice,setNotice]=useState("");
-  const [tab,setTab]=useState<"poll"|"rankings">("poll");
+  const [tab,setTab]=useState<"poll"|"rankings">(initialTab);
   const load=useCallback(async()=>{
     const response=await fetch("/api/line-dance-difficulty",{cache:"no-store"});
     const result=await response.json();
@@ -73,7 +73,7 @@ export default function DifficultyPoll() {
       <div className="mt-8 flex flex-wrap gap-6 border-y border-white/15 py-5 text-sm text-white/60"><span><strong className="text-white">{data?.dances.length??"—"}</strong> dances</span><span><strong className="text-white">{eligibleCount}</strong> in poll</span><span><strong className="text-white">{data?.votesCast??"—"}</strong> your votes</span></div>
       <nav aria-label="Difficulty sections" className="mt-8 flex gap-3">
         <button type="button" aria-pressed={tab==="poll"} onClick={()=>setTab("poll")} className={button+(tab==="poll"?" bg-[#c4202f] border-[#c4202f]":"")}>Vote</button>
-        <button type="button" aria-pressed={tab==="rankings"} onClick={()=>setTab("rankings")} className={button+(tab==="rankings"?" bg-[#c4202f] border-[#c4202f]":"")}>Rankings</button>
+        <button type="button" aria-pressed={tab==="rankings"} onClick={()=>setTab("rankings")} className={button+(tab==="rankings"?" bg-[#c4202f] border-[#c4202f]":"")}>Rankings &amp; Dance Library</button>
       </nav>
       {error&&<div role="alert" className="mt-5 border border-[#c4202f] p-4 text-sm"><p>{error}</p><button className="mt-3 underline" onClick={()=>{setError("");load().catch(e=>setError(e.message));}}>Retry</button></div>}
       {notice&&<p role="status" className="mt-5 text-sm text-white/75">{notice}</p>}
@@ -82,13 +82,13 @@ export default function DifficultyPoll() {
         <p className="mt-2 text-sm text-white/55">Consider footwork, timing, turns, coordination and how difficult it is to learn and perform correctly.</p>
         {!data&&!error&&<p className="mt-8 text-white/60">Loading comparisons…</p>}
         {a&&b?<><div className="mt-7 grid gap-3 sm:grid-cols-2">
-          {[a,b].map((d,i)=><button type="button" key={d.id} disabled={busy} onClick={()=>vote(i===0?1:-1)} className="min-h-40 self-stretch border border-white/20 bg-black p-6 text-left align-top transition hover:border-[#c4202f] hover:bg-[#c4202f]/10 focus-visible:outline-2 focus-visible:outline-[#e67d86] disabled:opacity-40">
+          {[a,b].map((d,i)=><div key={d.id} className="flex flex-col gap-2"><button type="button" disabled={busy} onClick={()=>vote(i===0?1:-1)} className="min-h-40 flex-1 self-stretch border border-white/20 bg-black p-6 text-left align-top transition hover:border-[#c4202f] hover:bg-[#c4202f]/10 focus-visible:outline-2 focus-visible:outline-[#e67d86] disabled:opacity-40">
             <span className="block text-xs font-black uppercase tracking-widest text-[#e67d86]">Dance {i+1}</span><span className="font-heading mt-3 block text-4xl uppercase">{d.name}</span><span className="mt-4 block text-sm text-white/75"><span className="text-white/50">Choreographer: </span>{d.choreographer||"Not listed"}</span>
             <span className="mt-3 grid grid-cols-2 gap-2 text-sm text-white/80">{[["Counts",d.counts],["Walls",d.walls],["Tags",d.tags],["Restarts",d.restarts]].map(([label,value])=><span key={label} className="border border-white/10 px-3 py-2"><span className="block text-xs text-white/50">{label}</span>{value??"Not listed"}</span>)}</span>
             {d.also_known_as&&<span className="mt-3 block text-xs text-white/60">AKA: {d.also_known_as}</span>}
             <span className="mt-4 block text-xs font-bold uppercase tracking-wider text-[#e67d86]">Song Swaps</span>
             <span className="mt-2 block space-y-1 text-sm text-white/70">{d.songs.some(s=>s.is_original_song===false)?d.songs.filter(s=>s.is_original_song===false).map(s=><span className="block" key={s.id}>{s.track_name} — {s.artist_name}</span>):"None listed"}</span>
-          </button>)}
+          </button><Link href={dancePath(d)} className="border border-white/20 px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-[#e67d86] hover:border-[#c4202f]">View {d.name} profile →</Link></div>)}
         </div><div className="mt-4 flex flex-wrap gap-3"><button type="button" disabled={busy} onClick={()=>vote(0)} className={button}>About equal</button><button type="button" disabled={busy} onClick={skip} className={button}>I don't know both / skip</button></div></>:data&&<div className="mt-6 text-white/65"><p>{eligibleCount<2?"The poll is waiting for more dances to be classified and published.":skipped.length?"No more unskipped comparisons.":"No new comparisons available for you right now."}</p>{skipped.length>0&&<button className={button+" mt-4"} onClick={()=>load().catch(e=>setError(e.message))}>Reset skipped pairs</button>}<button className={button+" mt-4 ml-2"} onClick={()=>setTab("rankings")}>See rankings</button></div>}
       </section>}
       {tab==="rankings"&&<section className="mt-8">
@@ -96,10 +96,10 @@ export default function DifficultyPoll() {
         <div className="mt-6 divide-y divide-white/10 border-y border-white/10">
           {visible.sort((x,y)=>Number(y.seed_elo!=null)-Number(x.seed_elo!=null)||y.rating-x.rating||x.name.localeCompare(y.name)).map(d=><article key={d.id} className="py-5"><div className="grid grid-cols-[1fr_auto] items-center gap-4 sm:grid-cols-[3rem_1fr_10rem_6rem]">
             <span className="hidden text-sm text-white/40 sm:block">{d.seed_elo!=null?ranked.findIndex(r=>r.id===d.id)+1:"—"}</span>
-            <div><h3 className="text-lg font-bold">{d.name}</h3>{d.choreographer&&<p className="text-xs text-white/60">{d.choreographer}</p>}{structure(d)&&<p className="mt-1 text-xs text-white/60">{structure(d)}</p>}<p className="mt-1 text-xs text-white/60 sm:hidden">{technical(d)}</p></div>
+            <div><h3 className="text-lg font-bold"><Link href={dancePath(d)} className="hover:text-[#e67d86] hover:underline">{d.name}</Link></h3>{d.choreographer&&<p className="text-xs text-white/60">{d.choreographer}</p>}{structure(d)&&<p className="mt-1 text-xs text-white/60">{structure(d)}</p>}<p className="mt-1 text-xs text-white/60 sm:hidden">{technical(d)}</p></div>
             <span className="hidden text-sm text-white/60 sm:block">{technical(d)}</span>
             <div className="text-right"><strong className="text-xl tabular-nums">{d.seed_elo!=null?Math.round(d.rating):"—"}</strong><p className="text-xs text-white/50">{d.comparisons} votes{d.seed_elo!=null&&d.comparisons<10?" · provisional":""}</p><p className="text-xs text-white/50">{d.poll_enabled?"In poll":"Withheld"}</p></div>
-          </div><details className="mt-3 sm:ml-16"><summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-[#e67d86]">Dance details &amp; songs</summary><DanceDetails dance={d}/></details></article>)}
+          </div><Link href={dancePath(d)} className="mt-3 inline-block text-xs font-bold uppercase tracking-wider text-[#e67d86] hover:underline sm:ml-16">View full dance profile →</Link><details className="mt-3 sm:ml-16"><summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-[#e67d86]">Dance details &amp; songs</summary><DanceDetails dance={d}/></details></article>)}
           {data&&visible.length===0&&<p className="py-6 text-sm text-white/60">No matching dances.</p>}
         </div>
       </section>}
