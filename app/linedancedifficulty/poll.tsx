@@ -3,12 +3,23 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-type Dance = { id: string; name: string; choreographer: string | null; stepsheet_url: string | null; technical_level: number | null; technical_sublevel: number | null; rating: number; comparisons: number };
+type Song = { id: string; spotify_track_id: string; track_name: string; artist_name: string; is_original_song: boolean | null };
+type Dance = { id: string; library_dance_id: string; name: string; also_known_as: string | null; counts: number | null; walls: number | null; songs: Song[]; choreographer: string | null; stepsheet_url: string | null; technical_level: number | null; technical_sublevel: number | null; rating: number; comparisons: number };
 type Poll = { dances: Dance[]; matchup: string[] | null; votesCast: number };
 const levels = ["Absolute Beginner","Beginner","Improver","Intermediate","Advanced"];
 const sublevels = ["Low","Medium","High"];
 function technical(d: Dance) {
   return d.technical_level ? [d.technical_sublevel ? sublevels[d.technical_sublevel-1] : "", levels[d.technical_level-1]].filter(Boolean).join(" ") : "Unclassified";
+}
+function structure(d: Dance) { return [d.counts ? `${d.counts} counts` : null, d.walls ? `${d.walls} walls` : null].filter(Boolean).join(" · "); }
+function DanceDetails({dance:d}:{dance:Dance}) {
+  const original=d.songs.filter(s=>s.is_original_song===true);
+  const swaps=d.songs.filter(s=>s.is_original_song===false);
+  const unspecified=d.songs.filter(s=>s.is_original_song==null);
+  return <div className="mt-4 grid gap-4 border-t border-white/10 pt-4 text-sm text-white/65 sm:grid-cols-2">
+    <dl className="space-y-2"><div><dt className="text-xs uppercase tracking-wider text-white/45">Choreographer</dt><dd>{d.choreographer||"Not listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Counts / walls</dt><dd>{d.counts??"Not listed"} / {d.walls??"Not listed"}</dd></div><div><dt className="text-xs uppercase tracking-wider text-white/45">Also known as</dt><dd>{d.also_known_as||"None listed"}</dd></div></dl>
+    <div className="space-y-3">{[{title:"Original song",songs:original},{title:"Song swaps",songs:swaps},{title:"Other connected songs",songs:unspecified}].filter(g=>g.title!=="Other connected songs"||g.songs.length).map(g=><div key={g.title}><h4 className="text-xs font-bold uppercase tracking-wider text-white/45">{g.title}</h4>{g.songs.length?<ul className="mt-1 space-y-1">{g.songs.map(s=><li key={s.id}>{/^[A-Za-z0-9]{22}$/.test(s.spotify_track_id)?<a className="underline decoration-white/30 underline-offset-2 hover:text-white" href={"https://open.spotify.com/track/"+s.spotify_track_id} target="_blank" rel="noreferrer">{s.track_name} — {s.artist_name}</a>:<span>{s.track_name} — {s.artist_name}</span>}</li>)}</ul>:<p>None listed</p>}</div>)}</div>
+  </div>;
 }
 const button = "border border-white/20 px-5 py-3 text-xs font-black uppercase tracking-wider transition hover:border-[#c4202f] hover:bg-white/5 disabled:opacity-40 disabled:cursor-not-allowed";
 export default function DifficultyPoll() {
@@ -54,7 +65,7 @@ export default function DifficultyPoll() {
     }catch(e){setError(e instanceof Error?e.message:"Could not skip.");}finally{setBusy(false);}
   }
   const ranked=(data?.dances||[]).filter(d=>d.comparisons>0);
-  const visible=(data?.dances||[]).filter(d=>d.name.toLowerCase().includes(query.toLowerCase()));
+  const visible=(data?.dances||[]).filter(d=>[d.name,d.choreographer,d.also_known_as,...d.songs.flatMap(s=>[s.track_name,s.artist_name])].some(v=>v?.toLowerCase().includes(query.trim().toLowerCase())));
   return <main className="min-h-screen bg-black text-white">
     <header className="border-b border-[#c4202f]/50"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8">
       <Link href="/" className="text-sm font-black uppercase tracking-widest"><span className="mr-3 text-[#e04b59]">★</span>Big Iron Country Swing</Link>
@@ -77,19 +88,19 @@ export default function DifficultyPoll() {
         {!data&&!error&&<p className="mt-8 text-white/60">Loading comparisons…</p>}
         {a&&b?<><div className="mt-7 grid gap-3 sm:grid-cols-2">
           {[a,b].map((d,i)=><button type="button" key={d.id} disabled={busy} onClick={()=>vote(i===0?1:-1)} className="min-h-40 border border-white/20 bg-black p-6 text-left transition hover:border-[#c4202f] hover:bg-[#c4202f]/10 focus-visible:outline-2 focus-visible:outline-[#e67d86] disabled:opacity-40">
-            <span className="block text-xs font-black uppercase tracking-widest text-[#e67d86]">Dance {i+1}</span><span className="font-heading mt-3 block text-4xl uppercase">{d.name}</span>{d.choreographer&&<span className="mt-2 block text-sm text-white/60">{d.choreographer}</span>}
+            <span className="block text-xs font-black uppercase tracking-widest text-[#e67d86]">Dance {i+1}</span><span className="font-heading mt-3 block text-4xl uppercase">{d.name}</span>{d.choreographer&&<span className="mt-2 block text-sm text-white/60">{d.choreographer}</span>}{structure(d)&&<span className="mt-1 block text-sm text-white/60">{structure(d)}</span>}{d.also_known_as&&<span className="mt-1 block text-xs text-white/50">AKA: {d.also_known_as}</span>}
           </button>)}
         </div><div className="mt-4 flex flex-wrap gap-3"><button type="button" disabled={busy} onClick={()=>vote(0)} className={button}>About equal</button><button type="button" disabled={busy} onClick={skip} className={button}>I don't know both / skip</button></div></>:data&&<div className="mt-6 text-white/65"><p>{skipped.length?"No more unskipped comparisons.":"No new comparisons available for you right now."}</p>{skipped.length>0&&<button className={button+" mt-4"} onClick={()=>load().catch(e=>setError(e.message))}>Reset skipped pairs</button>}<button className={button+" mt-4 ml-2"} onClick={()=>setTab("rankings")}>See rankings</button></div>}
       </section>}
       {tab==="rankings"&&<section className="mt-8">
-        <div className="flex flex-wrap items-end justify-between gap-5"><div><h2 className="font-heading text-4xl uppercase">Community rankings</h2><p className="mt-2 text-sm text-white/60">Hardest to easiest · higher Elo means greater perceived difficulty.</p></div><label className="w-full sm:w-auto"><span className="sr-only">Search dances</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dances" className="w-full border border-white/20 bg-[#111] px-4 py-3 text-sm text-white"/></label></div>
+        <div className="flex flex-wrap items-end justify-between gap-5"><div><h2 className="font-heading text-4xl uppercase">Community rankings</h2><p className="mt-2 text-sm text-white/60">Hardest to easiest · higher Elo means greater perceived difficulty.</p></div><label className="w-full sm:w-auto"><span className="sr-only">Search dances</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Dance, AKA, choreographer or song" className="w-full border border-white/20 bg-[#111] px-4 py-3 text-sm text-white"/></label></div>
         <div className="mt-6 divide-y divide-white/10 border-y border-white/10">
-          {visible.sort((x,y)=>Number(y.comparisons>0)-Number(x.comparisons>0)||y.rating-x.rating||x.name.localeCompare(y.name)).map(d=><article key={d.id} className="grid grid-cols-[1fr_auto] items-center gap-4 py-5 sm:grid-cols-[3rem_1fr_10rem_6rem]">
+          {visible.sort((x,y)=>Number(y.comparisons>0)-Number(x.comparisons>0)||y.rating-x.rating||x.name.localeCompare(y.name)).map(d=><article key={d.id} className="py-5"><div className="grid grid-cols-[1fr_auto] items-center gap-4 sm:grid-cols-[3rem_1fr_10rem_6rem]">
             <span className="hidden text-sm text-white/40 sm:block">{d.comparisons?ranked.findIndex(r=>r.id===d.id)+1:"—"}</span>
-            <div><h3 className="text-lg font-bold">{d.name}</h3>{d.choreographer&&<p className="text-xs text-white/60">{d.choreographer}</p>}<p className="mt-1 text-xs text-white/60 sm:hidden">{technical(d)}</p></div>
+            <div><h3 className="text-lg font-bold">{d.name}</h3>{d.choreographer&&<p className="text-xs text-white/60">{d.choreographer}</p>}{structure(d)&&<p className="mt-1 text-xs text-white/60">{structure(d)}</p>}<p className="mt-1 text-xs text-white/60 sm:hidden">{technical(d)}</p></div>
             <span className="hidden text-sm text-white/60 sm:block">{technical(d)}</span>
             <div className="text-right"><strong className="text-xl tabular-nums">{d.comparisons?Math.round(d.rating):"—"}</strong><p className="text-xs text-white/50">{d.comparisons} votes{d.comparisons>0&&d.comparisons<10?" · provisional":""}</p></div>
-          </article>)}
+          </div><details className="mt-3 sm:ml-16"><summary className="cursor-pointer text-xs font-bold uppercase tracking-wider text-[#e67d86]">Dance details &amp; songs</summary><DanceDetails dance={d}/></details></article>)}
           {data&&visible.length===0&&<p className="py-6 text-sm text-white/60">No matching dances.</p>}
         </div>
       </section>}
