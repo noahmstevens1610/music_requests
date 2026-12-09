@@ -15,6 +15,7 @@ type LineDance = {
   restarts?: number | null;
   technical_level?: number | null;
   technical_sublevel?: number | null;
+  poll_enabled?: boolean;
   created_at: string;
   updated_at: string;
   song_names: string[];
@@ -740,6 +741,7 @@ export default function LineDancesPage() {
                           {lineDance.name}
                         </h3>
                         <p className="mt-2 text-sm text-white/60">{[lineDance.choreographer,lineDance.counts?lineDance.counts+" counts":null,lineDance.walls?lineDance.walls+" walls":null,lineDance.tags!=null?lineDance.tags+" tags":null,lineDance.restarts!=null?lineDance.restarts+" restarts":null].filter(Boolean).join(" · ")||"Choreography details not yet listed"}</p>
+                        <p className="mt-2 text-xs font-bold uppercase tracking-wider text-[#e67d86]">{lineDance.poll_enabled?"In poll":"Withheld from poll"}</p>
 
                         {alternateNames.length > 0 ? (
                           <div className="mt-3 flex flex-wrap gap-2">
