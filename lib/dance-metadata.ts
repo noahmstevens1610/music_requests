@@ -1,6 +1,17 @@
 // Only update fields explicitly provided, preserving existing library clients.
 export function parseDanceMetadata(body: Record<string, unknown>) {
   const values: Record<string, string | number | boolean | null> = {};
+  if ("stepsheet_url" in body) {
+    const v=body.stepsheet_url;
+    if(v===null || (typeof v==="string" && !v.trim())) values.stepsheet_url=null;
+    else {
+      if(typeof v!=="string" || v.length>2048) throw new Error("Enter a valid stepsheet URL.");
+      let url: URL;
+      try { url=new URL(v.trim()); } catch { throw new Error("Enter a complete stepsheet URL beginning with https:// or http://."); }
+      if(!["https:","http:"].includes(url.protocol) || url.username || url.password) throw new Error("Stepsheet URL must be an HTTP or HTTPS link.");
+      values.stepsheet_url=url.href;
+    }
+  }
   if ("choreographer" in body) {
     const v=body.choreographer;
     if(v!==null && (typeof v!=="string" || v.length>300)) throw new Error("Choreographer must be text (max 300 characters).");
