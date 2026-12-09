@@ -149,6 +149,9 @@ export default async function HomePage() {
                 About
               </a>
             ) : null}
+            <Link href="/linedancedifficulty" className="transition hover:text-white">
+              Dance Difficulty
+            </Link>
             <Link href="/admin" className="transition hover:text-white">
               Admin Dashboard
             </Link>
