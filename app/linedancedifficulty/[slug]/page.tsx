@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseAdmin } from "@/lib/supabase-admin";
-import { danceFields, dancePath, danceIdFromPath, safeStepsheetUrl, technical, countsDisplay, wallsDisplay, type Dance, type Song } from "@/lib/dance-catalog";
+import { danceFields, dancePath, danceIdFromPath, safeStepsheetUrl, technical, difficultyFromRating, difficultyPosition, countsDisplay, wallsDisplay, type Dance, type Song } from "@/lib/dance-catalog";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -20,6 +20,18 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
   const d=await loadDance((await params).slug);
   if(!d)return {title:"Dance not found | Big Iron Country Swing"};
   return {title:d.name+" | Big Iron Line Dance Index",description:[d.name,d.choreographer?"Choreographed by "+d.choreographer:null,technical(d),"Stepsheet, difficulty ratings, original songs and song swaps."].filter(Boolean).join(" · "),alternates:{canonical:"https://bigironswing.com"+dancePath(d)}};
+}
+
+function DifficultyBar({title,label,rating}:{title:string;label:string;rating:number|null}){
+  const position=rating!==null&&Number.isFinite(rating)?difficultyPosition(rating):null;
+  return <div className="min-w-0">
+    <p className="text-xs font-bold uppercase tracking-wider text-white/60">{title}</p>
+    <p className="mt-2 text-xl font-bold sm:text-2xl">{label}</p>
+    <div role="img" aria-label={title+": "+label} className="relative mx-2 mt-5 h-3 rounded-full" style={{background:"linear-gradient(90deg, #22c55e 0%, #84cc16 25%, #eab308 50%, #f97316 75%, #dc2626 100%)"}}>
+      {position!==null&&<span aria-hidden="true" className="absolute top-1/2 h-6 w-6 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-black shadow-md" style={{left:position+"%"}}/>}
+    </div>
+    <div className="mt-3 flex justify-between text-xs text-white/50"><span>Easy</span><span>Hard</span></div>
+  </div>;
 }
 
 function SongList({title,songs}:{title:string;songs:Song[]}){
@@ -51,11 +63,15 @@ export default async function DanceProfile({params}:Props){
       </div><aside className="shrink-0 text-right" aria-label="Total Dance Requests"><p className="text-[10px] font-bold leading-tight text-white/60 sm:text-sm">Total Dance Requests</p><p className="mt-1 text-3xl font-black tabular-nums text-[#e67d86] sm:text-5xl">{totals?Number(totals.total_votes).toLocaleString("en-US"):"—"}</p><p className="mt-1 text-xs text-white/55">to date</p></aside></div>
       <div className="mt-6 flex flex-wrap gap-3">{stepsheet?<a href={stepsheet} target="_blank" rel="noopener noreferrer" className="bg-[#c4202f] px-5 py-3 text-sm font-bold uppercase tracking-wider hover:bg-[#a71a27]">View Stepsheet ↗</a>:<span className="border border-white/15 px-5 py-3 text-sm text-white/55">Stepsheet not listed</span>}<Link href="/linedancedifficulty" className="border border-white/20 px-5 py-3 text-sm font-bold uppercase tracking-wider hover:border-[#c4202f]">Go to voting</Link></div>
       <section className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Choreography statistics">{stats.map(([label,value])=><div key={label} className="border border-white/15 bg-[#0d0d0d] p-5"><p className="text-xs font-bold uppercase tracking-widest text-white/50">{label}</p><p className="mt-2 break-words text-xl font-bold tabular-nums sm:text-3xl">{value??"—"}</p>{value===null&&<p className="text-xs text-white/45">Not listed</p>}</div>)}</section>
-      <section className="mt-8 border border-white/15 bg-[#0d0d0d] p-5 sm:p-7"><h2 className="font-heading text-3xl uppercase">Difficulty ratings</h2><div className="mt-6 grid gap-6 sm:grid-cols-3">
-        <div><p className="text-xs font-bold uppercase tracking-wider text-white/50">Stepsheet difficulty</p><p className="mt-2 text-xl font-bold">{technical(d)}</p></div>
-        <div><p className="text-xs font-bold uppercase tracking-wider text-white/50">Starting Elo</p><p className="mt-2 text-3xl font-bold tabular-nums">{d.seed_elo??"—"}</p></div>
-        <div><p className="text-xs font-bold uppercase tracking-wider text-white/50">Current community Elo</p><p className="mt-2 text-3xl font-bold tabular-nums text-[#e67d86]">{rated?Math.round(d.rating):"—"}</p><p className="mt-1 text-xs text-white/55">{d.comparisons} comparisons{rated&&d.comparisons<10?" · provisional":""}</p></div>
-      </div><p className="mt-5 text-sm text-white/60">{d.poll_enabled?"Eligible for public voting.":"Not currently eligible for public voting."} {rated?"Community votes adjust the starting rating.":"Awaiting stepsheet classification."}</p></section>
+      <section className="mt-8 border border-white/15 bg-[#0d0d0d] p-5 sm:p-7">
+        <h2 className="font-heading text-3xl uppercase">Difficulty ratings</h2>
+        <div className="mt-6 grid gap-8 sm:grid-cols-2">
+          <DifficultyBar title="Stepsheet Difficulty" label={technical(d)} rating={d.seed_elo}/>
+          <DifficultyBar title="Community Difficulty" label={rated?difficultyFromRating(d.rating):"Unclassified"} rating={rated?d.rating:null}/>
+        </div>
+        <p className="mt-5 text-xs text-white/55">{d.comparisons} community comparisons{rated&&d.comparisons<10?" · provisional":""}</p>
+        <p className="mt-2 text-sm text-white/60">{d.poll_enabled?"Eligible for public voting.":"Not currently eligible for public voting."} {rated?"Community difficulty changes as people compare dances.":"Awaiting stepsheet classification."}</p>
+      </section>
       <div className="mt-8 grid gap-4 md:grid-cols-2"><SongList title="Original songs" songs={original}/><SongList title="Song swaps" songs={swaps}/>{other.length>0&&<SongList title="Other connected songs" songs={other}/>}</div>
       <Link href="/linedancedifficulty?tab=rankings" className="mt-10 inline-block text-sm font-bold uppercase tracking-wider text-[#e67d86] hover:underline">← Browse the dance index</Link>
     </div>
