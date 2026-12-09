@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 export const dynamic = "force-dynamic";
 const COOKIE = "big_iron_difficulty_voter";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const fields = "id,library_dance_id,name,also_known_as,choreographer,counts,walls,stepsheet_url,technical_level,technical_sublevel,rating,comparisons,songs,tags,restarts";
+const fields = "id,library_dance_id,name,also_known_as,choreographer,counts,walls,stepsheet_url,technical_level,technical_sublevel,rating,comparisons,songs,tags,restarts,poll_enabled,seed_elo";
 function failure(message: string, status = 503) {
   return NextResponse.json({ error: message }, { status });
 }
@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     if (syncError) throw syncError;
     const dances = [];
     for (let offset=0;;offset+=500) {
-      const { data, error } = await supabaseAdmin.from("difficulty_catalog").select(fields).order("rating", { ascending: false }).order("name").order("id").range(offset,offset+499);
+      const { data, error } = await supabaseAdmin.from("difficulty_library_catalog").select(fields).order("rating", { ascending: false }).order("name").order("id").range(offset,offset+499);
       if (error) throw error;
       dances.push(...data);
       if (data.length<500) break;
@@ -39,10 +39,11 @@ export async function GET(request: NextRequest) {
     }
     const voted = new Set(votes.map(v => [v.dance_low,v.dance_high].sort().join(":")));
     const skipped = new Set((request.nextUrl.searchParams.get("skip") || "").slice(0,16000).split(","));
+    const eligible=dances.filter(d=>d.poll_enabled && d.seed_elo!=null);
     let pair: { a: string; b: string; priority: number } | undefined;
-    for (let i=0; i<dances.length; i++) {
-      for (let j=i+1; j<dances.length; j++) {
-        const a=dances[i], b=dances[j];
+    for (let i=0; i<eligible.length; i++) {
+      for (let j=i+1; j<eligible.length; j++) {
+        const a=eligible[i], b=eligible[j];
         const key = [a.id,b.id].sort().join(":");
         if (voted.has(key) || skipped.has(key)) continue;
         const priority=a.comparisons+b.comparisons+Math.random()*3;
