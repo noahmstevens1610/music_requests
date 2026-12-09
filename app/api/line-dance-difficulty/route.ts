@@ -5,7 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 export const dynamic = "force-dynamic";
 const COOKIE = "big_iron_difficulty_voter";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const fields = "id,name,choreographer,stepsheet_url,technical_level,technical_sublevel,rating,comparisons";
+const fields = "id,library_dance_id,name,also_known_as,choreographer,counts,walls,stepsheet_url,technical_level,technical_sublevel,rating,comparisons,songs";
 function failure(message: string, status = 503) {
   return NextResponse.json({ error: message }, { status });
 }
@@ -21,23 +21,34 @@ function attach(response: NextResponse, id: string) {
 export async function GET(request: NextRequest) {
   try {
     const id = voter(request);
-    const { data: dances, error } = await supabaseAdmin.from("difficulty_dances").select(fields).eq("active", true).order("rating", { ascending: false }).order("name");
-    if (error) throw error;
-    const { data: votes, error: voteError } = await supabaseAdmin.from("difficulty_votes").select("dance_low,dance_high").eq("voter_id", id);
-    if (voteError) throw voteError;
+    const { error: syncError } = await supabaseAdmin.rpc("sync_difficulty_catalog");
+    if (syncError) throw syncError;
+    const dances = [];
+    for (let offset=0;;offset+=500) {
+      const { data, error } = await supabaseAdmin.from("difficulty_catalog").select(fields).order("rating", { ascending: false }).order("name").order("id").range(offset,offset+499);
+      if (error) throw error;
+      dances.push(...data);
+      if (data.length<500) break;
+    }
+    const votes = [];
+    for(let offset=0;;offset+=500){
+      const {data,error}=await supabaseAdmin.from("difficulty_votes").select("dance_low,dance_high").eq("voter_id",id).order("id").range(offset,offset+499);
+      if(error) throw error;
+      votes.push(...data);
+      if(data.length<500) break;
+    }
     const voted = new Set(votes.map(v => [v.dance_low,v.dance_high].sort().join(":")));
     const skipped = new Set((request.nextUrl.searchParams.get("skip") || "").slice(0,16000).split(","));
-    const pairs: { a: string; b: string; priority: number }[] = [];
+    let pair: { a: string; b: string; priority: number } | undefined;
     for (let i=0; i<dances.length; i++) {
       for (let j=i+1; j<dances.length; j++) {
         const a=dances[i], b=dances[j];
         const key = [a.id,b.id].sort().join(":");
         if (voted.has(key) || skipped.has(key)) continue;
-        pairs.push({a:a.id,b:b.id,priority:a.comparisons+b.comparisons+Math.random()*3});
+        const priority=a.comparisons+b.comparisons+Math.random()*3;
+        if (!pair || priority<pair.priority) pair={a:a.id,b:b.id,priority};
       }
     }
-    pairs.sort((a,b)=>a.priority-b.priority);
-    const pair=pairs[0];
     const matchup=pair ? (Math.random()<0.5 ? [pair.a,pair.b] : [pair.b,pair.a]) : null;
     return attach(NextResponse.json({ dances, matchup, votesCast: votes.length }),id);
   } catch {
@@ -53,6 +64,9 @@ export async function POST(request: NextRequest) {
     if (!id || !uuid.test(id)) return failure("Refresh the page before voting.",400);
     const body=await request.json().catch(()=>null);
     if (!body || typeof body.a!=="string" || typeof body.b!=="string" || !uuid.test(body.a) || !uuid.test(body.b) || body.a===body.b || ![-1,0,1].includes(body.choice)) return failure("Invalid comparison.",400);
+    const {data: available,error: lookupError}=await supabaseAdmin.from("difficulty_catalog").select("id").in("id",[body.a,body.b]);
+    if(lookupError) return failure("Could not verify comparison.");
+    if(available.length!==2) return failure("This comparison is no longer available.",400);
     const {data,error}=await supabaseAdmin.rpc("record_difficulty_vote",{p_voter:id,p_a:body.a,p_b:body.b,p_choice:body.choice});
     if(error) return failure(error.code==="22023"?"This comparison is no longer available.":"Could not save your vote.",error.code==="22023"?400:503);
     if(!data) return failure("You already voted on this pair.",409);
