@@ -23,6 +23,17 @@ export default function SantaList(props:Props) {
     <div className="painted-snow" aria-hidden="true">{Array.from({length:14},(_,i)=><i key={i} style={{left:(i*43)%100+"%",top:(i*31)%100+"%",animationDelay:-(i%9)+"s",animationDuration:(7+i%5)+"s"}}/>)}</div>
     <div className="painted-grip painted-grip-left" aria-hidden="true"/>
     <div className="painted-grip painted-grip-right" aria-hidden="true"/>
+    <svg className="painted-list-heading" viewBox="0 0 1672 941" preserveAspectRatio="none" role="img" aria-label="Big Iron's Christmas List">
+     <defs>
+      <filter id="painted-heading-feather" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+      <mask id="painted-heading-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1672" height="941"><path d="M596 129 Q665 93 750 85 Q940 49 1127 65 Q1230 77 1270 101 L1390 132 L1383 236 Q1170 230 989 207 Q770 221 602 237 Z" fill="white" filter="url(#painted-heading-feather)"/></mask>
+     </defs>
+     <g mask="url(#painted-heading-mask)">
+      <image href="/santa-list.webp" x="-223" y="-518" width="2257" height="1728" preserveAspectRatio="none"/>
+     </g>
+     <text x="992" y="169" textAnchor="middle" fontSize="93" fill="#842c20" textLength="720" lengthAdjust="spacingAndGlyphs">Big Iron’s Christmas List</text>
+     <path d="M755 204 Q990 163 1266 208 Q1000 181 755 204" fill="#9d3828" opacity=".9"/>
+    </svg>
     <section className="painted-current" aria-label="Now playing">
      {current ? <><div className="painted-title-line"><strong title={current.trackName}>{current.trackName}</strong><span className="painted-category">{category(current)}</span></div><span className="painted-artist">{current.artistName}</span>{current.lineDance && <span className="painted-choreography" title={current.lineDance.name}>{current.lineDance.name}</span>}</> : <strong>{loading?"Checking the list…":"Waiting for a song"}</strong>}
     </section>

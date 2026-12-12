@@ -55,7 +55,7 @@ export default function SantaList({ current, upcoming, loading, error, retry }: 
    </svg>
    <div className="santa-list-wrap">
      <div className="santa-paper">
-       <div className="santa-letterhead"><span>✦ &nbsp; NORTH POLE RECORDS &nbsp; ✦</span><h1>Santa’s Naughty &amp; Nice List</h1><p>Big Iron Country Swing · Christmas on the Dance Floor</p></div>
+       <div className="santa-letterhead"><span>✦ &nbsp; NORTH POLE RECORDS &nbsp; ✦</span><h1>Big Iron’s Christmas List</h1><p>Big Iron Country Swing · Christmas on the Dance Floor</p></div>
        <div className="santa-list-section"><h2><span>✓</span> Now playing</h2>
        {current ? <Entry track={current} current /> : <p className="santa-empty">{loading ? "Checking the list…" : "Waiting for the next song…"}</p>}</div>
        <div className="santa-list-section santa-upcoming"><h2><span>✦</span> Next on Santa’s list</h2>
