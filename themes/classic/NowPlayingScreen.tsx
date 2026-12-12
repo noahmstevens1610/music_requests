@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChristmasDecor } from "@/themes/christmas/Decor";
-import SantaList from "@/themes/christmas/SantaList";
+
 
 type RequestType = "swing" | "line_dance";
 type QueueAnimation = "idle" | "slide-out" | "slide-in";
@@ -503,6 +502,24 @@ function getPlaybackSignature(playback: PlaybackResponse): string {
   return `${nowPlayingId}:${upcomingIds}`;
 }
 
+function AmbienceVideo({ src }: { src: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [failed, setFailed] = useState(false);
+  const [needsPlay, setNeedsPlay] = useState(false);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    let active = true;
+    video.muted = true;
+    void video.play().catch(() => { if (active) setNeedsPlay(true); });
+    return () => { active = false; };
+  }, [src]);
+  return <div className="relative h-full w-full bg-black">
+    <video ref={ref} src={src} autoPlay loop muted playsInline preload="auto" className="h-full w-full object-contain" onPlaying={() => setNeedsPlay(false)} onError={() => setFailed(true)} />
+    {failed ? <div role="alert" className="absolute inset-0 grid place-items-center bg-black/90 p-6 text-center text-white/70">Unable to play this video. Choose another MP4 or WebM in Display Settings.</div> : needsPlay ? <button type="button" className="absolute inset-0 m-auto h-12 w-44 border border-white/30 bg-black/80 text-white" onClick={() => { void ref.current?.play().catch(() => setNeedsPlay(true)); }}>Play ambience</button> : null}
+  </div>;
+}
+
 export default function NowPlayingPage({ christmas = false }: { christmas?: boolean } = {}) {
   const [playback, setPlayback] = useState<PlaybackResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -512,6 +529,34 @@ export default function NowPlayingPage({ christmas = false }: { christmas?: bool
   const [nowPlayingTransitioning, setNowPlayingTransitioning] =
     useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [ambienceUrl, setAmbienceUrl] = useState("");
+  const [ambienceDraft, setAmbienceDraft] = useState("");
+  const [localVideo, setLocalVideo] = useState<{url: string; name: string} | null>(null);
+  const [ambienceError, setAmbienceError] = useState("");
+  const ambienceSource = localVideo?.url || ambienceUrl;
+  useEffect(() => {
+    if (!christmas) return;
+    try {
+      const saved = localStorage.getItem("big-iron-christmas-ambience-url") || "";
+      setAmbienceUrl(saved);
+      setAmbienceDraft(saved);
+    } catch {}
+  }, [christmas]);
+  useEffect(() => {
+    const url = localVideo?.url;
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [localVideo]);
+  function saveAmbienceUrl() {
+    const value = ambienceDraft.trim();
+    if (value && !/^https?:\/\//i.test(value) && !/^\/(?!\/)/.test(value)) {
+      setAmbienceError("Use a direct HTTP(S) video URL, or select a local video.");
+      return;
+    }
+    setLocalVideo(null);
+    setAmbienceUrl(value);
+    setAmbienceError("");
+    try { localStorage.setItem("big-iron-christmas-ambience-url", value); } catch {}
+  }
   const [pageScale, setPageScale] = useState<PageScale>(1);
   const [fontSize, setFontSize] = useState<FontSize>(16);
   const [boxVisibility, setBoxVisibility] = useState<BoxVisibility>({
@@ -668,22 +713,20 @@ export default function NowPlayingPage({ christmas = false }: { christmas?: bool
   const nowPlaying = playback?.nowPlaying ?? null;
   const upcoming = playback?.upcoming.slice(0, 4) ?? [];
 
-  if (christmas) return <SantaList current={nowPlaying} upcoming={upcoming} loading={loading} error={error} retry={() => void loadPlayback()} />;
 
   return (
-    <main className={`relative h-[100dvh] overflow-hidden bg-black text-white ${christmas ? "bi-christmas bi-christmas-playing" : ""}`}>
-      {christmas && <ChristmasDecor /> }
+    <main className="relative h-[100dvh] overflow-hidden bg-black text-white">
       <div
-        className={christmas ? "relative origin-top-left p-3 sm:p-4" : "origin-top-left p-3 sm:p-4"}
+        className="origin-top-left p-3 sm:p-4"
         style={{
           width: `${100 / pageScale}%`,
           height: `${100 / pageScale}%`,
           transform: `scale(${pageScale})`,
         }}
       >
-        <div className={christmas ? "bi-christmas-stage grid h-full min-h-0 grid-cols-[44%_56%] gap-3" : "grid h-full min-h-0 grid-cols-[36%_64%] gap-3"}>
+        <div className="grid h-full min-h-0 grid-cols-[36%_64%] gap-3">
         {/* LEFT COLUMN */}
-        <section className={christmas ? "bi-christmas-music grid min-h-0 grid-rows-[31%_18%_minmax(0,1fr)] gap-3" : "grid min-h-0 grid-rows-[31%_18%_minmax(0,1fr)] gap-3"}>
+        <section className="grid min-h-0 grid-rows-[31%_18%_minmax(0,1fr)] gap-3">
           {/* Album art + song tags */}
           {boxVisibility.nowPlaying ? (
           <div
@@ -799,13 +842,12 @@ export default function NowPlayingPage({ christmas = false }: { christmas?: bool
         </section>
 
         {/* RIGHT COLUMN - ACTION BAR + PHOTO WALL */}
-        <section className={christmas ? "bi-christmas-wall grid min-h-0 grid-rows-[23%_minmax(0,1fr)] gap-3" : "grid min-h-0 grid-rows-[18%_minmax(0,1fr)] gap-3"}>
+        <section className="grid min-h-0 grid-rows-[18%_minmax(0,1fr)] gap-3">
           {/* Request / photo submission bar */}
           <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_170px] overflow-hidden border border-[#c4202f]/45 bg-[#0d0d0d] xl:grid-cols-[minmax(0,1fr)_190px]">
-            <div className={christmas ? "flex min-w-0 flex-col items-center justify-center px-4 text-center" : "flex min-w-0 items-center justify-center px-6 text-center"}>
-              {christmas && <div className="bi-christmas-stage-title"><span>BIG IRON COUNTRY SWING</span><strong>Christmas on the Dance Floor</strong></div>}
+            <div className="flex min-w-0 items-center justify-center px-6 text-center">
               <p className="font-heading text-2xl uppercase tracking-[0.1em] text-white xl:text-3xl">
-                Request a Song <span className="mx-3 text-[#c4202f]">•</span> Submit a Photo
+                Request a Song {(!christmas || !ambienceSource) && <><span className="mx-3 text-[#c4202f]">•</span> Submit a Photo</>}
               </p>
             </div>
 
@@ -825,7 +867,7 @@ export default function NowPlayingPage({ christmas = false }: { christmas?: bool
           {/* Photos */}
           <div className="relative min-h-0 overflow-hidden border border-[#c4202f]/45 bg-black">
             {boxVisibility.photo ? (
-              <PhotoSlideshow />
+              christmas && ambienceSource ? <AmbienceVideo key={ambienceSource} src={ambienceSource} /> : <PhotoSlideshow />
             ) : (
               <div className="h-full w-full bg-black" />
             )}
@@ -844,7 +886,7 @@ export default function NowPlayingPage({ christmas = false }: { christmas?: bool
       </button>
 
       {settingsOpen ? (
-        <aside className="fixed bottom-20 right-6 z-40 w-72 border border-[#c4202f]/55 bg-[#0d0d0d]/95 p-4 shadow-2xl backdrop-blur">
+        <aside className="fixed bottom-20 right-6 z-40 max-h-[calc(100dvh-6rem)] overflow-y-auto w-72 border border-[#c4202f]/55 bg-[#0d0d0d]/95 p-4 shadow-2xl backdrop-blur">
           <div className="flex items-center justify-between">
             <h2 className="font-heading text-2xl uppercase tracking-[0.08em]">
               Display Settings
@@ -917,7 +959,7 @@ export default function NowPlayingPage({ christmas = false }: { christmas?: bool
               {([
                 ["nowPlaying", "Now Playing"],
                 ["queue", "Queue"],
-                ["photo", "Photo Wall"],
+                ["photo", christmas && ambienceSource ? "Ambience Video" : "Photo Wall"],
                 ["qr", "QR Code"],
               ] as const).map(([key, label]) => (
                 <button
@@ -945,6 +987,27 @@ export default function NowPlayingPage({ christmas = false }: { christmas?: bool
               ))}
             </div>
           </div>
+
+          {christmas && <section className="mt-5 border-t border-white/15 pt-4">
+            <h3 className="font-heading text-xl uppercase tracking-[0.08em]">Ambience Video</h3>
+            <p className="mt-1 text-xs text-white/60">Plays muted on repeat in the photo wall. Choose a file or use a direct video URL.</p>
+            <label className="mt-3 block text-xs font-bold" htmlFor="ambience-file">Local video (this session)</label>
+            <input id="ambience-file" type="file" accept="video/*,.mp4,.webm" className="mt-1 w-full text-xs text-white/80" onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              if (!file) return;
+              setLocalVideo({ url: URL.createObjectURL(file), name: file.name });
+              setAmbienceError("");
+              event.currentTarget.value = "";
+            }} />
+            {localVideo && <p className="mt-1 truncate text-xs text-white/70" title={localVideo.name}>{localVideo.name}</p>}
+            <label className="mt-3 block text-xs font-bold" htmlFor="ambience-url">Direct video URL</label>
+            <input id="ambience-url" type="url" value={ambienceDraft} onChange={(event) => setAmbienceDraft(event.target.value)} placeholder="https://.../ambience.mp4" className="mt-1 w-full border border-white/20 bg-black p-2 text-xs text-white" />
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button type="button" onClick={saveAmbienceUrl} className="border border-[#c4202f] bg-[#c4202f] p-2 text-xs font-bold">Use URL</button>
+              <button type="button" onClick={() => { setLocalVideo(null); setAmbienceDraft(""); setAmbienceUrl(""); setAmbienceError(""); try {localStorage.removeItem("big-iron-christmas-ambience-url");} catch {} }} className="border border-white/20 p-2 text-xs font-bold">Restore photos</button>
+            </div>
+            {ambienceError && <p role="alert" className="mt-2 text-xs text-red-300">{ambienceError}</p>}
+          </section>}
 
           <button
             type="button"
